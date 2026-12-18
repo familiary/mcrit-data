@@ -391,6 +391,8 @@ Generated with `scripts/build_corpus.py`; see `data/cmp/provenance.json` for sou
 | cmp | toktok-52bfcfa | MinGW-w64 GCC 13 | [x86 PE](data/cmp/x86/mcrit/cmp_toktok-52bfcfa_mingw13_x86_cmp-O3.dll.mcrit) / [x64 PE](data/cmp/x64/mcrit/cmp_toktok-52bfcfa_mingw13_x64_cmp-O3.dll.mcrit) | [x86 PE](data/cmp/x86/smda/cmp_toktok-52bfcfa_mingw13_x86_cmp-O3.dll.7z) / [x64 PE](data/cmp/x64/smda/cmp_toktok-52bfcfa_mingw13_x64_cmp-O3.dll.7z) |
 | cmp | toktok-52bfcfa | MinGW-w64 GCC 13 | [x86 PE](data/cmp/x86/mcrit/cmp_toktok-52bfcfa_mingw13_x86_cmp.dll.mcrit) / [x64 PE](data/cmp/x64/mcrit/cmp_toktok-52bfcfa_mingw13_x64_cmp.dll.mcrit) | [x86 PE](data/cmp/x86/smda/cmp_toktok-52bfcfa_mingw13_x86_cmp.dll.7z) / [x64 PE](data/cmp/x64/smda/cmp_toktok-52bfcfa_mingw13_x64_cmp.dll.7z) |
 | cmp | toktok-52bfcfa | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/cmp/x86/mcrit/cmp_toktok-52bfcfa_msvc143_x86_cmp.dll.mcrit) / [x64 PE](data/cmp/x64/mcrit/cmp_toktok-52bfcfa_msvc143_x64_cmp.dll.mcrit) | [x86 PE](data/cmp/x86/smda/cmp_toktok-52bfcfa_msvc143_x86_cmp.dll.7z) / [x64 PE](data/cmp/x64/smda/cmp_toktok-52bfcfa_msvc143_x64_cmp.dll.7z) |
+<!-- /generated -->
+
 ### Jansson<a id='jansson'></a>
 
 Jansson is a C library for encoding, decoding and manipulating JSON, widely vendored into C software and shipped by Linux distributions. The 2.14 rows, the release between the two (and the last before the vendored `dtoa.c` of 2.15.0), were added in a second pass on all three toolchains.  
@@ -1130,6 +1132,8 @@ Generated with `scripts/build_corpus.py`; see `data/EquiX/provenance.json` for s
 | EquiX | tor-0.4.8.25 | MinGW-w64 GCC 13 | [x86 PE](data/EquiX/x86/mcrit/EquiX_tor-0.4.8.25_mingw13_x86_equix-hashx.dll.mcrit) / [x64 PE](data/EquiX/x64/mcrit/EquiX_tor-0.4.8.25_mingw13_x64_equix-hashx.dll.mcrit) | [x86 PE](data/EquiX/x86/smda/EquiX_tor-0.4.8.25_mingw13_x86_equix-hashx.dll.7z) / [x64 PE](data/EquiX/x64/smda/EquiX_tor-0.4.8.25_mingw13_x64_equix-hashx.dll.7z) |
 | EquiX | tor-0.4.8.25 | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/EquiX/x86/mcrit/EquiX_tor-0.4.8.25_msvc143_x86_equix-hashx.dll.mcrit) / [x64 PE](data/EquiX/x64/mcrit/EquiX_tor-0.4.8.25_msvc143_x64_equix-hashx.dll.mcrit) | [x86 PE](data/EquiX/x86/smda/EquiX_tor-0.4.8.25_msvc143_x86_equix-hashx.dll.7z) / [x64 PE](data/EquiX/x64/smda/EquiX_tor-0.4.8.25_msvc143_x64_equix-hashx.dll.7z) |
 | EquiX | tevador-fb00f15 | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/EquiX/x86/mcrit/EquiX_tevador-fb00f15_msvc143_x86_equix-hashx.dll.mcrit) / [x64 PE](data/EquiX/x64/mcrit/EquiX_tevador-fb00f15_msvc143_x64_equix-hashx.dll.mcrit) | [x86 PE](data/EquiX/x86/smda/EquiX_tevador-fb00f15_msvc143_x86_equix-hashx.dll.7z) / [x64 PE](data/EquiX/x64/smda/EquiX_tevador-fb00f15_msvc143_x64_equix-hashx.dll.7z) |
+<!-- /generated -->
+
 ### BLAKE2<a id='blake2'></a>
 
 The standalone BLAKE2 family covers the reference and SSE2 implementations from the pinned upstream snapshot. BLAKE2b is also vendored inside libsodium; that copy is recorded on the libsodium provenance entries, while these images include the wider BLAKE2 implementation set.
@@ -1144,6 +1148,8 @@ Generated with `scripts/build_corpus.py`; see `data/BLAKE2/provenance.json` for 
 | BLAKE2 | 2023-02-12-sse | MinGW-w64 GCC 13 | [x86 PE](data/BLAKE2/x86/mcrit/BLAKE2_2023-02-12-sse_mingw13_x86_blake2-sse.dll.mcrit) / [x64 PE](data/BLAKE2/x64/mcrit/BLAKE2_2023-02-12-sse_mingw13_x64_blake2-sse.dll.mcrit) | [x86 PE](data/BLAKE2/x86/smda/BLAKE2_2023-02-12-sse_mingw13_x86_blake2-sse.dll.7z) / [x64 PE](data/BLAKE2/x64/smda/BLAKE2_2023-02-12-sse_mingw13_x64_blake2-sse.dll.7z) |
 | BLAKE2 | 2023-02-12-ref | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/BLAKE2/x86/mcrit/BLAKE2_2023-02-12-ref_msvc143_x86_blake2-ref.dll.mcrit) / [x64 PE](data/BLAKE2/x64/mcrit/BLAKE2_2023-02-12-ref_msvc143_x64_blake2-ref.dll.mcrit) | [x86 PE](data/BLAKE2/x86/smda/BLAKE2_2023-02-12-ref_msvc143_x86_blake2-ref.dll.7z) / [x64 PE](data/BLAKE2/x64/smda/BLAKE2_2023-02-12-ref_msvc143_x64_blake2-ref.dll.7z) |
 | BLAKE2 | 2023-02-12-sse | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/BLAKE2/x86/mcrit/BLAKE2_2023-02-12-sse_msvc143_x86_blake2-sse.dll.mcrit) / [x64 PE](data/BLAKE2/x64/mcrit/BLAKE2_2023-02-12-sse_msvc143_x64_blake2-sse.dll.mcrit) | [x86 PE](data/BLAKE2/x86/smda/BLAKE2_2023-02-12-sse_msvc143_x86_blake2-sse.dll.7z) / [x64 PE](data/BLAKE2/x64/smda/BLAKE2_2023-02-12-sse_msvc143_x64_blake2-sse.dll.7z) |
+<!-- /generated -->
+
 ### TinyXML<a id='tinyxml'></a>
 
 TinyXML is the original small C++ XML parser (SourceForge, final release 2.6.2). It is a different code base from TinyXML2: the two share one function of about 130 (`ConvertUTF32ToUTF8`), so they are separate families. Built as a shared library in two settings, the default non-STL build and a `-DTIXML_USE_STL` build (std::string), for MinGW and MSVC; they share only 13 to 26 of about 115 to 148 functions. Every other release on SourceForge, 1.2.4 to 2.6.1 (betas included), is also built with MinGW and MSVC, default and `TIXML_USE_STL` where the release has it; 2.5.2 is PicHash-identical to 2.5.1 on both and is not repeated. There is no TinyXML 2.0.2.  
