@@ -111,6 +111,12 @@ _SOURCE = Source(
     git_ref="ed1974ea83433eba7b2d95c5dcd9ac33cb847913",
 )
 _UPSTREAM = "https://github.com/BLAKE2/BLAKE2"
+# At ed1974ea the README says "All code is triple-licensed under the CC0, the
+# OpenSSL Licence, or the Apache Public License 2.0" and every ref/ and sse/
+# source file carries the same choice in its header ("You may use this under
+# the terms of the CC0, the OpenSSL Licence, or the Apache Public License 2.0,
+# at your option"); COPYING holds the CC0 1.0 text.
+_LICENSE = "CC0-1.0 OR OpenSSL OR Apache-2.0"
 
 
 def _recipe(mode, flavor, toolchains):
@@ -141,7 +147,7 @@ def _recipe(mode, flavor, toolchains):
         family="BLAKE2",
         version=version,
         upstream=_UPSTREAM,
-        license="See upstream source",
+        license=_LICENSE,
         source=_SOURCE,
         build=[BuildStep(command)],
         artifacts=[Artifact(**artifact_args)],
