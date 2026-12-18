@@ -56,7 +56,9 @@ with upstream's own ``generator/nanopb_generator.py`` from a minimal
 nested-message and oneof fields) and a ``driver.options`` giving the
 strings and arrays fixed sizes. Both files are written by the build, and the
 generator runs against protoc from ``grpcio-tools==1.85.1`` installed with
-``pip --target`` into the build tree, so nothing is installed on the host. The
+``pip --target`` into the build tree, so nothing is installed on the host
+(hash-checked, from ``scripts/corpus/requirements/nanopb-protoc-1.85.1.txt``,
+which also pins its dependencies; see the comment at ``_REQUIREMENTS``). The
 defines are in each artefact's build_flags:
 
   libprotobuf-nanopb-all    PB_FIELD_32BIT PB_NO_ERRMSG PB_BUFFER_ONLY
@@ -303,9 +305,27 @@ _CONFIGS = [
 # resolved set is what a clean install of these pins gives (python 3.11):
 # grpcio 1.51.3, grpcio-tools 1.51.3 (protoc 3.21.x), protobuf 4.21.12,
 # setuptools 84.2.1.
+#
+# These strings are what build_flags and notes name; what pip installs is the
+# hash-pinned requirements file beside them (scripts/corpus/requirements/),
+# with --require-hashes, so every package of the set, dependencies included,
+# is fixed by version and SHA-256, and --only-binary=:all: so nothing is
+# built from an sdist with unpinned build dependencies.
 _GRPC_TOOLS = "grpcio-tools==1.85.1"
 _OLD_TOOLS = ("grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 "
               "setuptools==84.2.1")
+_REQUIREMENTS = {
+    _GRPC_TOOLS: "nanopb-protoc-1.85.1.txt",
+    _OLD_TOOLS: "nanopb-protoc-1.51.3.txt",
+}
+
+
+def pip_step(tools):
+    """Install the generator's protoc set into gen-deps, hash-checked."""
+    return BuildStep("python -m pip install --quiet --require-hashes "
+                     "--only-binary=:all: --target gen-deps -r "
+                     "{repo}/scripts/corpus/requirements/"
+                     + _REQUIREMENTS[tools])
 
 # 0.3.9.10 reads fixed sizes from the .proto itself (see _generate_steps).
 _DRIVER_PROTO_INLINE = [
@@ -345,7 +365,7 @@ _GENERATORS = {
 def _generate_steps(version):
     tools, style = _GENERATORS[version]
     steps = [
-        BuildStep("python -m pip install --quiet --target gen-deps " + tools),
+        pip_step(tools),
         BuildStep("mkdir gen"),
     ]
     if style == "proto":
