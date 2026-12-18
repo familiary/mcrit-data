@@ -30,7 +30,14 @@ git pin named, as a file with a digest. The digest was established with
 gzip -n``, which reproduces GitHub's archives byte for byte: the same command
 gives Homebrew's pinned SHA-256 of the release/v9.4.3 archive
 (1eb813c7...9f36c39) and vcpkg's pinned SHA-512 of the release/v9.3.1
-archive. Built from the tarball, the 9.3.0 images are PicHash-identical to
+archive. For 9.3.0 itself there is an independent record of the real
+download: conan-center-index pins this same URL with this same SHA-256,
+1a2b45cb...22b685a, in recipes/llhttp/all/conandata.yml since its commit
+71cd4173 ("llhttp: add version 9.3.0", #27976, 2025-07-23), and Conan
+verifies that digest on every fetch. (Re-checked for
+familiary/mcrit-data#122: the archive could not be downloaded from the
+environment that check ran in, so the comparison is with that pin and with
+a fresh ``git archive | gzip -n`` of commit 86b83a5, both 1a2b45cb.) Built from the tarball, the 9.3.0 images are PicHash-identical to
 the ones built from the git tag on both architectures: the same 124 (x86)
 and 136 (x64) functions, the same name, instruction count and PicHash for
 every one, and the same 114 and 109 removed. The DLLs' own digests differ
