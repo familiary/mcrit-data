@@ -2208,6 +2208,8 @@ class HarvestedCompilerFieldTest(unittest.TestCase):
             pipeline.recorded_compiler(
                 self._artifact(is_blob=True), self._toolchain(), "gcc 13"),
             "MSVC (upstream, exact version unknown)")
+
+
 class ExcludeFunctionsTest(unittest.TestCase):
     """Recipe.exclude_functions removes by name and says how many.
 
