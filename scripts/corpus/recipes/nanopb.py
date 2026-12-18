@@ -86,12 +86,14 @@ generators are far older than the current protoc, so protoc comes from
 ``grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1``
 (protoc 3.21.x, installed with ``pip --target`` under Python 3.11, the
 interpreter of the local and CI builds). Nothing in the upstream tree is
-patched; at 0.3.9.10 the two *_pb2.py files are build outputs written into
-generator/proto, as upstream's Makefile does.
+patched; at 0.3.9.10 and 0.4.5 the *_pb2.py files are build outputs written
+into generator/proto, as upstream's Makefile does.
 
   0.4.5      nanopb_generator.py takes driver.proto and runs protoc itself
              (grpc_tools.protoc through PYTHONPATH); driver.options is used
-             exactly as for 0.4.9.2.
+             exactly as for 0.4.9.2. generator/proto/nanopb_pb2.py, which
+             its proto/__init__.py would make in-process, is made first by
+             the same protoc in a process of its own (see _generate_steps).
   0.3.9.10   The generator is Python-2 era and does not take a .proto. It
              reads a protoc descriptor set and imports
              generator/proto/{nanopb,plugin}_pb2.py, which upstream's
@@ -371,6 +373,22 @@ def _generate_steps(version):
     if style == "proto":
         # 0.4.x: nanopb_generator.py takes the .proto and runs protoc itself
         # (grpc_tools.protoc is found through PYTHONPATH).
+        # 0.4.5 makes generator/proto/nanopb_pb2.py on import, with
+        # grpc_tools.protoc run inside the generator's own process, and does it
+        # inside a bare "except: pass" placed before its first import of
+        # google.protobuf.descriptor_pb2. On the Windows runners the generator
+        # intermittently stopped at that next import with "duplicate file name
+        # (google/protobuf/descriptor.proto)": descriptor_pb2 ran a second
+        # time, so a first run had put descriptor.proto in protobuf's default
+        # pool and then failed inside the swallowed block. Running the same
+        # protoc first, in
+        # its own process, gives the byte-identical file, and
+        # proto/__init__.py then finds it newer than nanopb.proto and only
+        # imports it. 0.4.9.2 imports descriptor_pb2 first and reports errors.
+        if version == "0.4.5":
+            steps.append(BuildStep(
+                "python -m grpc_tools.protoc -I. --python_out=. nanopb.proto",
+                cwd="generator/proto", env={"PYTHONPATH": "../../gen-deps"}))
         steps += [
             BuildStep(_write("gen/driver.proto", _DRIVER_PROTO)),
             BuildStep(_write("gen/driver.options", _DRIVER_OPTIONS)),
