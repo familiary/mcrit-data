@@ -4842,7 +4842,7 @@
     "license": "BSD-3-Clause",
     "mcrit": "data/protobuf/x64/mcrit/protobuf_3.6.1_mingw13_x64_protobuf.dll.mcrit",
     "notes": "Full C++ runtime (libprotobuf, which also contains every libprotobuf-lite object). No zlib: GzipInputStream/GzipOutputStream are compiled out, because zlib is a family of its own here. No protoc or libprotoc, so the compiler front end and the code generators are absent. Built with the posix-threads compiler, because the win32-threads <mutex> is unusable.",
-    "num_functions": 4666,
+    "num_functions": 4665,
     "removed_runtime_functions": [
       "DllEntryPoint",
       "DllMain",
@@ -4964,6 +4964,7 @@
       "memmove",
       "memset",
       "pre_c_init",
+      "printf(char const*, ...)",
       "realloc",
       "register_frame_ctor",
       "rvOK.constprop.0.isra.0",
@@ -5014,7 +5015,7 @@
     "license": "BSD-3-Clause",
     "mcrit": "data/protobuf/x86/mcrit/protobuf_3.6.1_mingw13_x86_protobuf.dll.mcrit",
     "notes": "Full C++ runtime (libprotobuf, which also contains every libprotobuf-lite object). No zlib: GzipInputStream/GzipOutputStream are compiled out, because zlib is a family of its own here. No protoc or libprotoc, so the compiler front end and the code generators are absent. Built with the posix-threads compiler, because the win32-threads <mutex> is unusable.",
-    "num_functions": 6965,
+    "num_functions": 6964,
     "removed_runtime_functions": [
       "_DllEntryPoint@12",
       "_DllMain@12",
@@ -5159,6 +5160,7 @@
       "_wcslen",
       "_wcsnlen",
       "_wcsrtombs",
+      "printf(char const*, ...)",
       "std::ctype<char>::do_widen(char) const",
       "void std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::_M_construct<char const*>(char const*, char const*, std::forward_iterator_tag) (.isra.0)",
       "void std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::_M_construct<char*>(char*, char*, std::forward_iterator_tag) (.isra.0)"

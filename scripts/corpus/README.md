@@ -347,6 +347,32 @@ sets `min_functions` to the six it has. v1.3.1 x86 is unchanged. The #78
 families (EDRSandblast, al-khaser, DiskCryptor, WinPmem, EDRSilencer) were
 rebuilt on their own branches against this baseline and are imported there.
 
+**The eighth round, two MinGW header-wrapper clones**
+(familiary/mcrit-data#122). `validate --deep` failed on two MinGW names that
+no probe emitted. `printf(char const*, ...)` is the C++ spelling: when
+`stdio.h` is compiled as C++, mingw-w64 puts its inline wrappers in an
+`extern "C++"` block, and no probe called `printf` from C++. It was in
+TinyXML2, MemoryModule and protobuf as PicHash `9440566005262149013` (13
+instructions) on x86. `_snprintf.constprop.0` is the clone GCC makes of
+`snprintf` when the size is a value it cannot see and the format is a
+constant, which none of the existing `_PROBE_STDIO_FMT` registrations does.
+It was in libgpg-error, libuv and libtomcrypt as `8757693562159102612` (11)
+on x86. Two registrations were added, `probe_stdio_cxx.cpp` and
+`probe_stdio_fmt_size.c`. Both emit those bodies hash for hash under the
+MinGW-w64 GCC 13 toolchain, and they emit the x64 counterparts as well:
+`680774687785349816` (19) and `15026590660929485557` (8).
+
+The baseline gained exactly those four (name, PicHash) pairs and nothing
+else. Measured on a Linux host before and after, the MinGW maps go from 3142
+to 3143 symbols on x86 and from 2944 to 2945 on x64. The 3142 is not the 3133
+quoted for the seventh round, and that difference predates this round.
+`refilter` then removed 30 functions from 28 artefacts. `printf(char const*,
+...)` left TinyXML2 (12 artefacts), MemoryModule (4) and protobuf 3.6.1 (2).
+The clone left libgpg-error (6 artefacts) and libuv (4 artefacts, 6 functions,
+because each 1.52.1 image carries two bodies).
+libtomcrypt's copies have no symbol, and the filter matches on name, so they
+stay where they are. That leaves the hash in one family.
+
 The deep check fails on one kind of collision only - the kind every round
 above was found by, one symbol name repeated across every family sharing the
 hash - and reports the rest as `NOTE` lines with their counts. `validate`,

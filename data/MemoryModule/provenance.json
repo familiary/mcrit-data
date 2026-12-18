@@ -11,7 +11,7 @@
     "license": "MPL-2.0",
     "mcrit": "data/MemoryModule/x64/mcrit/MemoryModule_0.0.4_mingw13_x64_DllLoader.exe.mcrit",
     "notes": "Upstream's makefiles compile MemoryModule.c with g++, so static helpers carry C++ mangling; this does not affect code matching.",
-    "num_functions": 50,
+    "num_functions": 49,
     "removed_runtime_functions": [
       "WinMainCRTStartup",
       "_FindPESection",
@@ -129,6 +129,7 @@
       "mingw_set_invalid_parameter_handler",
       "pre_c_init",
       "pre_cpp_init",
+      "printf(char const*, ...)",
       "realloc",
       "register_frame_ctor",
       "signal",
@@ -168,7 +169,7 @@
     "license": "MPL-2.0",
     "mcrit": "data/MemoryModule/x86/mcrit/MemoryModule_0.0.4_mingw13_x86_DllLoader.exe.mcrit",
     "notes": "Upstream's makefiles compile MemoryModule.c with g++, so static helpers carry C++ mangling; this does not affect code matching.",
-    "num_functions": 21,
+    "num_functions": 20,
     "removed_runtime_functions": [
       "__FindPESection",
       "__FindPESectionByName",
@@ -303,7 +304,8 @@
       "_wcslen",
       "_wcsnlen",
       "_wcsrtombs",
-      "_wcstombs"
+      "_wcstombs",
+      "printf(char const*, ...)"
     ],
     "sha256": "15de43bd8e97795774d1cccd2bd2d22418cf63d44f775b91ed19f365a7288316",
     "smda": "data/MemoryModule/x86/smda/MemoryModule_0.0.4_mingw13_x86_DllLoader.exe.7z",
@@ -329,7 +331,7 @@
     "license": "MPL-2.0",
     "mcrit": "data/MemoryModule/x64/mcrit/MemoryModule_2019-02-24_mingw13_x64_DllLoader.exe.mcrit",
     "notes": "Upstream's makefiles compile MemoryModule.c with g++, so static helpers carry C++ mangling; this does not affect code matching.",
-    "num_functions": 66,
+    "num_functions": 65,
     "removed_runtime_functions": [
       "WinMainCRTStartup",
       "_FindPESection",
@@ -448,6 +450,7 @@
       "mingw_set_invalid_parameter_handler",
       "pre_c_init",
       "pre_cpp_init",
+      "printf(char const*, ...)",
       "qsort",
       "realloc",
       "register_frame_ctor",
@@ -489,7 +492,7 @@
     "license": "MPL-2.0",
     "mcrit": "data/MemoryModule/x86/mcrit/MemoryModule_2019-02-24_mingw13_x86_DllLoader.exe.mcrit",
     "notes": "Upstream's makefiles compile MemoryModule.c with g++, so static helpers carry C++ mangling; this does not affect code matching.",
-    "num_functions": 34,
+    "num_functions": 33,
     "removed_runtime_functions": [
       "__FindPESection",
       "__FindPESectionByName",
@@ -627,7 +630,8 @@
       "_wcslen",
       "_wcsnlen",
       "_wcsrtombs",
-      "_wcstombs"
+      "_wcstombs",
+      "printf(char const*, ...)"
     ],
     "sha256": "5da6eddafd8e0ada319e48bc2511f0728bf73d6d5b88863e0d59560e05fd468f",
     "smda": "data/MemoryModule/x86/smda/MemoryModule_2019-02-24_mingw13_x86_DllLoader.exe.7z",

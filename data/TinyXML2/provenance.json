@@ -11,7 +11,7 @@
     "license": "Zlib",
     "mcrit": "data/TinyXML2/x64/mcrit/TinyXML2_10.0.0_mingw13_x64_tinyxml2.dll.mcrit",
     "notes": "Single-file library compiled into a shared library by a direct g++ invocation; no upstream build system is used.",
-    "num_functions": 293,
+    "num_functions": 292,
     "removed_runtime_functions": [
       "DllEntryPoint",
       "DllMain",
@@ -147,6 +147,7 @@
       "memset",
       "optimize_alloc",
       "pre_c_init",
+      "printf(char const*, ...)",
       "realloc",
       "register_frame_ctor",
       "release_ptrs",
@@ -193,7 +194,7 @@
     "license": "Zlib",
     "mcrit": "data/TinyXML2/x86/mcrit/TinyXML2_10.0.0_mingw13_x86_tinyxml2.dll.mcrit",
     "notes": "Single-file library compiled into a shared library by a direct g++ invocation; no upstream build system is used.",
-    "num_functions": 283,
+    "num_functions": 282,
     "removed_runtime_functions": [
       "_DllEntryPoint@12",
       "_DllMain@12",
@@ -350,7 +351,8 @@
       "_wcrtomb",
       "_wcslen",
       "_wcsnlen",
-      "_wcsrtombs"
+      "_wcsrtombs",
+      "printf(char const*, ...)"
     ],
     "sha256": "4b0b757895799791e4cda8eca285ef7041ab325690121cea788669fa0c5c3c98",
     "smda": "data/TinyXML2/x86/smda/TinyXML2_10.0.0_mingw13_x86_tinyxml2.dll.7z",
@@ -804,7 +806,7 @@
     "license": "Zlib",
     "mcrit": "data/TinyXML2/x64/mcrit/TinyXML2_11.0.0_mingw13_x64_tinyxml2.dll.mcrit",
     "notes": "Single-file library compiled into a shared library by a direct g++ invocation; no upstream build system is used.",
-    "num_functions": 279,
+    "num_functions": 278,
     "removed_runtime_functions": [
       "DllEntryPoint",
       "DllMain",
@@ -940,6 +942,7 @@
       "memset",
       "optimize_alloc",
       "pre_c_init",
+      "printf(char const*, ...)",
       "realloc",
       "register_frame_ctor",
       "release_ptrs",
@@ -986,7 +989,7 @@
     "license": "Zlib",
     "mcrit": "data/TinyXML2/x86/mcrit/TinyXML2_11.0.0_mingw13_x86_tinyxml2.dll.mcrit",
     "notes": "Single-file library compiled into a shared library by a direct g++ invocation; no upstream build system is used.",
-    "num_functions": 283,
+    "num_functions": 282,
     "removed_runtime_functions": [
       "_DllEntryPoint@12",
       "_DllMain@12",
@@ -1143,7 +1146,8 @@
       "_wcrtomb",
       "_wcslen",
       "_wcsnlen",
-      "_wcsrtombs"
+      "_wcsrtombs",
+      "printf(char const*, ...)"
     ],
     "sha256": "4521d867b7284f5741b04535229dba82ff1d4dc246dd2c3e935396735a680caf",
     "smda": "data/TinyXML2/x86/smda/TinyXML2_11.0.0_mingw13_x86_tinyxml2.dll.7z",
@@ -1597,7 +1601,7 @@
     "license": "Zlib",
     "mcrit": "data/TinyXML2/x64/mcrit/TinyXML2_2.0.2_mingw13_x64_tinyxml2.dll.mcrit",
     "notes": "Single-file library compiled into a shared library by a direct g++ invocation; no upstream build system is used.",
-    "num_functions": 220,
+    "num_functions": 219,
     "removed_runtime_functions": [
       "DllEntryPoint",
       "DllMain",
@@ -1730,6 +1734,7 @@
       "memset",
       "optimize_alloc",
       "pre_c_init",
+      "printf(char const*, ...)",
       "realloc",
       "register_frame_ctor",
       "release_ptrs",
@@ -1776,7 +1781,7 @@
     "license": "Zlib",
     "mcrit": "data/TinyXML2/x86/mcrit/TinyXML2_2.0.2_mingw13_x86_tinyxml2.dll.mcrit",
     "notes": "Single-file library compiled into a shared library by a direct g++ invocation; no upstream build system is used.",
-    "num_functions": 221,
+    "num_functions": 220,
     "removed_runtime_functions": [
       "_DllEntryPoint@12",
       "_DllMain@12",
@@ -1933,7 +1938,8 @@
       "_wcrtomb",
       "_wcslen",
       "_wcsnlen",
-      "_wcsrtombs"
+      "_wcsrtombs",
+      "printf(char const*, ...)"
     ],
     "sha256": "24f72c88016428830fd5924b61b1bdf6c2f002c348ae7080031afdeffaac1a20",
     "smda": "data/TinyXML2/x86/smda/TinyXML2_2.0.2_mingw13_x86_tinyxml2.dll.7z",
@@ -2390,7 +2396,7 @@
     "license": "Zlib",
     "mcrit": "data/TinyXML2/x64/mcrit/TinyXML2_6.2.0_mingw13_x64_tinyxml2.dll.mcrit",
     "notes": "Single-file library compiled into a shared library by a direct g++ invocation; no upstream build system is used.",
-    "num_functions": 263,
+    "num_functions": 262,
     "removed_runtime_functions": [
       "DllEntryPoint",
       "DllMain",
@@ -2523,6 +2529,7 @@
       "memset",
       "optimize_alloc",
       "pre_c_init",
+      "printf(char const*, ...)",
       "realloc",
       "register_frame_ctor",
       "release_ptrs",
@@ -2570,7 +2577,7 @@
     "license": "Zlib",
     "mcrit": "data/TinyXML2/x86/mcrit/TinyXML2_6.2.0_mingw13_x86_tinyxml2.dll.mcrit",
     "notes": "Single-file library compiled into a shared library by a direct g++ invocation; no upstream build system is used.",
-    "num_functions": 266,
+    "num_functions": 265,
     "removed_runtime_functions": [
       "_DllEntryPoint@12",
       "_DllMain@12",
@@ -2728,7 +2735,8 @@
       "_wcrtomb",
       "_wcslen",
       "_wcsnlen",
-      "_wcsrtombs"
+      "_wcsrtombs",
+      "printf(char const*, ...)"
     ],
     "sha256": "0931562f083fae588c2ca3630661fafc308d66a297205b9ae3785f029c5dd39d",
     "smda": "data/TinyXML2/x86/smda/TinyXML2_6.2.0_mingw13_x86_tinyxml2.dll.7z",
@@ -3184,7 +3192,7 @@
     "license": "Zlib",
     "mcrit": "data/TinyXML2/x64/mcrit/TinyXML2_8.0.0_mingw13_x64_tinyxml2.dll.mcrit",
     "notes": "Single-file library compiled into a shared library by a direct g++ invocation; no upstream build system is used.",
-    "num_functions": 272,
+    "num_functions": 271,
     "removed_runtime_functions": [
       "DllEntryPoint",
       "DllMain",
@@ -3317,6 +3325,7 @@
       "memset",
       "optimize_alloc",
       "pre_c_init",
+      "printf(char const*, ...)",
       "realloc",
       "register_frame_ctor",
       "release_ptrs",
@@ -3363,7 +3372,7 @@
     "license": "Zlib",
     "mcrit": "data/TinyXML2/x86/mcrit/TinyXML2_8.0.0_mingw13_x86_tinyxml2.dll.mcrit",
     "notes": "Single-file library compiled into a shared library by a direct g++ invocation; no upstream build system is used.",
-    "num_functions": 279,
+    "num_functions": 278,
     "removed_runtime_functions": [
       "_DllEntryPoint@12",
       "_DllMain@12",
@@ -3520,7 +3529,8 @@
       "_wcrtomb",
       "_wcslen",
       "_wcsnlen",
-      "_wcsrtombs"
+      "_wcsrtombs",
+      "printf(char const*, ...)"
     ],
     "sha256": "4765c0e17b9eba0c909eea1268437526cfb7fffa840b82315fd7c6984ca05a67",
     "smda": "data/TinyXML2/x86/smda/TinyXML2_8.0.0_mingw13_x86_tinyxml2.dll.7z",
@@ -3976,7 +3986,7 @@
     "license": "Zlib",
     "mcrit": "data/TinyXML2/x64/mcrit/TinyXML2_9.0.0_mingw13_x64_tinyxml2.dll.mcrit",
     "notes": "Single-file library compiled into a shared library by a direct g++ invocation; no upstream build system is used.",
-    "num_functions": 276,
+    "num_functions": 275,
     "removed_runtime_functions": [
       "DllEntryPoint",
       "DllMain",
@@ -4112,6 +4122,7 @@
       "memset",
       "optimize_alloc",
       "pre_c_init",
+      "printf(char const*, ...)",
       "realloc",
       "register_frame_ctor",
       "release_ptrs",
@@ -4158,7 +4169,7 @@
     "license": "Zlib",
     "mcrit": "data/TinyXML2/x86/mcrit/TinyXML2_9.0.0_mingw13_x86_tinyxml2.dll.mcrit",
     "notes": "Single-file library compiled into a shared library by a direct g++ invocation; no upstream build system is used.",
-    "num_functions": 281,
+    "num_functions": 280,
     "removed_runtime_functions": [
       "_DllEntryPoint@12",
       "_DllMain@12",
@@ -4315,7 +4326,8 @@
       "_wcrtomb",
       "_wcslen",
       "_wcsnlen",
-      "_wcsrtombs"
+      "_wcsrtombs",
+      "printf(char const*, ...)"
     ],
     "sha256": "389f34e37f6894fb9bf12377766d56f4ef53cef49c8955b7e20567ef89c5c4e9",
     "smda": "data/TinyXML2/x86/smda/TinyXML2_9.0.0_mingw13_x86_tinyxml2.dll.7z",

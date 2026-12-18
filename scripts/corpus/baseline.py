@@ -565,9 +565,16 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID reserved) { return TRUE; }
 #
 # The clone is per call site, not per function: snprintf.constprop.0 has a
 # dozen distinct bodies in the committed data, one for each combination of
-# arguments a library happens to fold. Only the one with constant size and
-# format is reproduced here - it is what libtiff carries - and the rest stay
-# where they are; a probe cannot guess a library's call sites.
+# arguments a library happens to fold. Two are reproduced here and the rest
+# stay where they are; a probe cannot guess a library's call sites. Constant
+# size and format is what libtiff carries. A size the optimiser cannot see
+# with a constant format (PROBE_STDIO_FMT_VARIABLE_SIZE) is the third
+# registration: validate --deep found that clone in libgpg-error, libuv and
+# libtomcrypt - _snprintf.constprop.0, PicHash 8757693562159102612, 11
+# instructions, on x86; snprintf.constprop.0, 15026590660929485557, 8, on
+# x64 - and this source emits both bodies hash for hash
+# (familiary/mcrit-data#122). libtomcrypt's copies have no symbol, so the
+# filter, which needs the name, leaves them there.
 _PROBE_STDIO_FMT = """\
 #include <windows.h>
 #include <stdio.h>
@@ -583,6 +590,18 @@ __declspec(dllexport) int probe_stdio_fmt(char *destination, const char *text,
     total += snprintf(destination, 32, "%d", number);
     total += sprintf(destination, "%d", number);
     total += sscanf(text, "%63s", scanned);
+    return total;
+}
+#elif defined(PROBE_STDIO_FMT_VARIABLE_SIZE)
+static volatile size_t probe_stdio_fmt_size = 64;
+
+__declspec(dllexport) int probe_stdio_fmt(char *destination, const char *text,
+                                          int number)
+{
+    int total = 0;
+
+    total += snprintf(destination, probe_stdio_fmt_size, "%s", text);
+    total += snprintf(destination, probe_stdio_fmt_size, "%s", text + number);
     return total;
 }
 #else
@@ -606,6 +625,27 @@ __declspec(dllexport) int probe_stdio_fmt(char *destination, const char *text,
 #endif
 
 BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID reserved) { return TRUE; }
+"""
+
+# MinGW only: printf called from C++. mingw-w64's stdio.h puts its inline
+# wrappers in an extern "C++" block when compiled as C++, so there the name
+# the image carries is `printf(char const*, ...)`, which no C probe produces
+# and _PROBE_CXX never calls. validate --deep found it in TinyXML2, MemoryModule
+# and protobuf - PicHash 9440566005262149013, 13 instructions, on x86 - and
+# this source, built the way _PROBE_CXX is, emits that body hash for hash, and
+# 680774687785349816 (19) on x64 (familiary/mcrit-data#122). The format is
+# volatile for the reason probe_stdio_format is, and the function is named
+# probe_stdio_ so the prefix rule in crt_glue drops it.
+_PROBE_STDIO_CXX = """\
+#include <cstdio>
+
+static volatile const char *probe_stdio_cxx_format = "%s %d\\n";
+
+__declspec(dllexport) int probe_stdio_cxx_printf(const char *text, int number)
+{
+    const char *format = (const char *)probe_stdio_cxx_format;
+    return printf(format, text, number);
+}
 """
 
 # Anything linked with g++ drags in libstdc++ and the GCC unwinder, which are
@@ -3446,8 +3486,9 @@ def crt_glue(toolchain_id):
                  ["-O0", "-lws2_32"]),
                 (toolchain.cc, "probe_libc.c", _PROBE_LIBC, ["-shared"]),
                 # Plain and cloned header wrappers, at -O2 and at -Os, and
-                # msvcrt's own; see the note above _PROBE_STDIO_FMT for why
-                # all five.
+                # msvcrt's own, and the variable-size clone; see the note
+                # above _PROBE_STDIO_FMT for why all six. Then printf as C++
+                # sees it; see the note above _PROBE_STDIO_CXX.
                 (toolchain.cc, "probe_stdio_fmt.c", _PROBE_STDIO_FMT,
                  ["-shared"]),
                 (toolchain.cc, "probe_stdio_fmt_const.c", _PROBE_STDIO_FMT,
@@ -3458,6 +3499,10 @@ def crt_glue(toolchain_id):
                  ["-shared", "-Os", "-DPROBE_STDIO_FMT_CONSTANT"]),
                 (toolchain.cc, "probe_stdio_fmt_msvcrt.c", _PROBE_STDIO_FMT,
                  ["-shared", "-D__USE_MINGW_ANSI_STDIO=0"]),
+                (toolchain.cc, "probe_stdio_fmt_size.c", _PROBE_STDIO_FMT,
+                 ["-shared", "-DPROBE_STDIO_FMT_VARIABLE_SIZE"]),
+                (toolchain.cxx, "probe_stdio_cxx.cpp", _PROBE_STDIO_CXX,
+                 ["-shared", "-static-libstdc++", "-static-libgcc"]),
             ]
     glue = {}
     # Set before the loop, so that a toolchain whose probes all built is
