@@ -246,6 +246,15 @@
     },
     "toolchain": "mingw13_x64",
     "upstream": "https://www.7-zip.org/",
+    "vendored_components": [
+      {
+        "name": "BLAKE2s and BLAKE2sp (rewritten from Samuel Neves' public-domain code)",
+        "notes": "Measured on this image: 13 functions carry \"blake2\" in their name, all BLAKE2s/BLAKE2sp (0 BLAKE2b); heavily rewritten by Igor Pavlov, so an upstream build is not expected to match. No function of 10+ instructions shares a PicHash with the BLAKE2 2023-02-12 ref and sse mingw13 x64 images (data/BLAKE2) apart from the unnamed 15-instruction MinGW-w64 runtime routine that every MinGW image compared carries.",
+        "source_path": "C/Blake2s.c",
+        "source_sha256": "fae58714b2bd87151aef4a002ceefb207167e4678376d410b1ea93c410b0926a",
+        "upstream": "https://github.com/BLAKE2/BLAKE2"
+      }
+    ],
     "version": "23.01"
   },
   "7-Zip_23.01_mingw13_x86_7z.dll": {
@@ -509,16 +518,25 @@
     },
     "toolchain": "mingw13_x86",
     "upstream": "https://www.7-zip.org/",
+    "vendored_components": [
+      {
+        "name": "BLAKE2s and BLAKE2sp (rewritten from Samuel Neves' public-domain code)",
+        "notes": "Measured on this image: 13 functions carry \"blake2\" in their name, all BLAKE2s/BLAKE2sp (0 BLAKE2b); heavily rewritten by Igor Pavlov, so an upstream build is not expected to match. No function of 10+ instructions shares a PicHash with the BLAKE2 2023-02-12 ref and sse mingw13 x86 images (data/BLAKE2) apart from the unnamed 15-instruction MinGW-w64 runtime routine that every MinGW image compared carries.",
+        "source_path": "C/Blake2s.c",
+        "source_sha256": "fae58714b2bd87151aef4a002ceefb207167e4678376d410b1ea93c410b0926a",
+        "upstream": "https://github.com/BLAKE2/BLAKE2"
+      }
+    ],
     "version": "23.01"
   },
   "7-Zip_23.01_msvc143_x64_7z.dll": {
     "architecture": "x64",
     "build_flags": "-O1/-O2 -MD -Z7 -EHsc -Gy -GR- -GF -GS- -W0 -WX -Gr -MP (CPP/Build.mak, with -MD selected by MY_DYNAMIC_LINK and the warning level lowered); MASM fast paths assembled with ml/ml64 -WX; -DEBUG -Brepro -OPT:NOREF -OPT:NOICF appended to upstream's link line",
     "built_artifact": "CPP/7zip/Bundles/Format7zF/x64/7z.dll",
-    "compiler": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35228 for x64",
+    "compiler": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35229 for x64",
     "component": "7z.dll",
     "family": "7-Zip",
-    "generated": "2026-09-23",
+    "generated": "2026-11-07",
     "is_blob": false,
     "license": "LGPL-2.1-or-later, with unRAR restriction; CPP/7zip/Compress/LzfseDecoder.cpp BSD-3-Clause",
     "mcrit": "data/7-Zip/x64/mcrit/7-Zip_23.01_msvc143_x64_7z.dll.mcrit",
@@ -721,7 +739,7 @@
       "wcsstr",
       "wmemcpy"
     ],
-    "sha256": "f2c5babd6416a6612f7df5bdf142c5fda8ed32797b6086328a3b19b600d5e76a",
+    "sha256": "285ef47728a5cb0187896a351dfc733e13b9c30f1e91f5a8b3fc4875a81dce9e",
     "smda": "data/7-Zip/x64/smda/7-Zip_23.01_msvc143_x64_7z.dll.7z",
     "smda_version": "4.8.0",
     "source": {
@@ -731,16 +749,25 @@
     },
     "toolchain": "msvc143_x64",
     "upstream": "https://www.7-zip.org/",
+    "vendored_components": [
+      {
+        "name": "BLAKE2s and BLAKE2sp (rewritten from Samuel Neves' public-domain code)",
+        "notes": "Measured on this image: 17 functions carry \"blake2\" in their name, all BLAKE2s/BLAKE2sp (0 BLAKE2b); heavily rewritten by Igor Pavlov, so an upstream build is not expected to match. No function of 10+ instructions shares a PicHash with the BLAKE2 2023-02-12 ref and sse msvc143 x64 images (data/BLAKE2).",
+        "source_path": "C/Blake2s.c",
+        "source_sha256": "fae58714b2bd87151aef4a002ceefb207167e4678376d410b1ea93c410b0926a",
+        "upstream": "https://github.com/BLAKE2/BLAKE2"
+      }
+    ],
     "version": "23.01"
   },
   "7-Zip_23.01_msvc143_x86_7z.dll": {
     "architecture": "x86",
     "build_flags": "-O1/-O2 -MD -Z7 -EHsc -Gy -GR- -GF -GS- -W0 -WX -Gr -MP (CPP/Build.mak, with -MD selected by MY_DYNAMIC_LINK and the warning level lowered); MASM fast paths assembled with ml/ml64 -WX; -DEBUG -Brepro -OPT:NOREF -OPT:NOICF appended to upstream's link line",
     "built_artifact": "CPP/7zip/Bundles/Format7zF/x86/7z.dll",
-    "compiler": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35228 for x86",
+    "compiler": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35229 for x86",
     "component": "7z.dll",
     "family": "7-Zip",
-    "generated": "2026-09-23",
+    "generated": "2026-11-07",
     "is_blob": false,
     "license": "LGPL-2.1-or-later, with unRAR restriction; CPP/7zip/Compress/LzfseDecoder.cpp BSD-3-Clause",
     "mcrit": "data/7-Zip/x86/mcrit/7-Zip_23.01_msvc143_x86_7z.dll.mcrit",
@@ -959,7 +986,7 @@
       "type_info::`scalar deleting destructor'",
       "type_info::~type_info"
     ],
-    "sha256": "a3b66cff27c6369edc05f17198b2d37a18d137f0e7d160e6505851ac337bf5b0",
+    "sha256": "80235027c7c5563d17755544c942ea8c5c58eef1b3f1ea2743dd46827de5a82d",
     "smda": "data/7-Zip/x86/smda/7-Zip_23.01_msvc143_x86_7z.dll.7z",
     "smda_version": "4.8.0",
     "source": {
@@ -969,6 +996,15 @@
     },
     "toolchain": "msvc143_x86",
     "upstream": "https://www.7-zip.org/",
+    "vendored_components": [
+      {
+        "name": "BLAKE2s and BLAKE2sp (rewritten from Samuel Neves' public-domain code)",
+        "notes": "Measured on this image: 17 functions carry \"blake2\" in their name, all BLAKE2s/BLAKE2sp (0 BLAKE2b); heavily rewritten by Igor Pavlov, so an upstream build is not expected to match. No function of 10+ instructions shares a PicHash with the BLAKE2 2023-02-12 ref and sse msvc143 x86 images (data/BLAKE2).",
+        "source_path": "C/Blake2s.c",
+        "source_sha256": "fae58714b2bd87151aef4a002ceefb207167e4678376d410b1ea93c410b0926a",
+        "upstream": "https://github.com/BLAKE2/BLAKE2"
+      }
+    ],
     "version": "23.01"
   },
   "7-Zip_26.03_mingw13_x64_7z.dll": {
@@ -1217,6 +1253,15 @@
     },
     "toolchain": "mingw13_x64",
     "upstream": "https://www.7-zip.org/",
+    "vendored_components": [
+      {
+        "name": "BLAKE2sp (rewritten from Samuel Neves' CC0 BLAKE2 code)",
+        "notes": "Measured on this image: 25 functions carry \"blake2\" in their name, all BLAKE2s/BLAKE2sp (0 BLAKE2b); heavily rewritten by Igor Pavlov, so an upstream build is not expected to match. No function of 10+ instructions shares a PicHash with the BLAKE2 2023-02-12 ref and sse mingw13 x64 images (data/BLAKE2) apart from the unnamed 15-instruction MinGW-w64 runtime routine that every MinGW image compared carries.",
+        "source_path": "C/Blake2s.c",
+        "source_sha256": "9bd16d56cf8a88a6f43a8aa05d25eb55ee655064712781d7afd349b4edb323a5",
+        "upstream": "https://github.com/BLAKE2/BLAKE2"
+      }
+    ],
     "version": "26.03"
   },
   "7-Zip_26.03_mingw13_x86_7z.dll": {
@@ -1479,16 +1524,25 @@
     },
     "toolchain": "mingw13_x86",
     "upstream": "https://www.7-zip.org/",
+    "vendored_components": [
+      {
+        "name": "BLAKE2sp (rewritten from Samuel Neves' CC0 BLAKE2 code)",
+        "notes": "Measured on this image: 25 functions carry \"blake2\" in their name, all BLAKE2s/BLAKE2sp (0 BLAKE2b); heavily rewritten by Igor Pavlov, so an upstream build is not expected to match. No function of 10+ instructions shares a PicHash with the BLAKE2 2023-02-12 ref and sse mingw13 x86 images (data/BLAKE2) apart from the unnamed 15-instruction MinGW-w64 runtime routine that every MinGW image compared carries.",
+        "source_path": "C/Blake2s.c",
+        "source_sha256": "9bd16d56cf8a88a6f43a8aa05d25eb55ee655064712781d7afd349b4edb323a5",
+        "upstream": "https://github.com/BLAKE2/BLAKE2"
+      }
+    ],
     "version": "26.03"
   },
   "7-Zip_26.03_msvc143_x64_7z.dll": {
     "architecture": "x64",
     "build_flags": "-O1/-O2 -MD -Z7 -EHsc -Gy -GR- -GF -GS- -W0 -WX -Gr -MP (CPP/Build.mak, with -MD selected by MY_DYNAMIC_LINK and the warning level lowered); MASM fast paths assembled with ml/ml64 -WX; -DEBUG -Brepro -OPT:NOREF -OPT:NOICF appended to upstream's link line",
     "built_artifact": "CPP/7zip/Bundles/Format7zF/x64/7z.dll",
-    "compiler": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35228 for x64",
+    "compiler": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35229 for x64",
     "component": "7z.dll",
     "family": "7-Zip",
-    "generated": "2026-09-23",
+    "generated": "2026-11-07",
     "is_blob": false,
     "license": "LGPL-2.1-or-later, with unRAR restriction; CPP/7zip/Compress/LzfseDecoder.cpp and C/ZstdDec.c BSD-3-Clause; C/Xxh64.c BSD-2-Clause",
     "mcrit": "data/7-Zip/x64/mcrit/7-Zip_26.03_msvc143_x64_7z.dll.mcrit",
@@ -1691,7 +1745,7 @@
       "wcsstr",
       "wmemcpy"
     ],
-    "sha256": "230562994401f6ff546af4a90fd7b5428b0a5685b16605d25d3ac9b81eb58daf",
+    "sha256": "80c68949a7fec3f16d40a992a2b28741b9332feb83c5607c9a967d5d8c9be0ae",
     "smda": "data/7-Zip/x64/smda/7-Zip_26.03_msvc143_x64_7z.dll.7z",
     "smda_version": "4.8.0",
     "source": {
@@ -1701,16 +1755,25 @@
     },
     "toolchain": "msvc143_x64",
     "upstream": "https://www.7-zip.org/",
+    "vendored_components": [
+      {
+        "name": "BLAKE2sp (rewritten from Samuel Neves' CC0 BLAKE2 code)",
+        "notes": "Measured on this image: 34 functions carry \"blake2\" in their name, all BLAKE2s/BLAKE2sp (0 BLAKE2b); heavily rewritten by Igor Pavlov, so an upstream build is not expected to match. No function of 10+ instructions shares a PicHash with the BLAKE2 2023-02-12 ref and sse msvc143 x64 images (data/BLAKE2).",
+        "source_path": "C/Blake2s.c",
+        "source_sha256": "9bd16d56cf8a88a6f43a8aa05d25eb55ee655064712781d7afd349b4edb323a5",
+        "upstream": "https://github.com/BLAKE2/BLAKE2"
+      }
+    ],
     "version": "26.03"
   },
   "7-Zip_26.03_msvc143_x86_7z.dll": {
     "architecture": "x86",
     "build_flags": "-O1/-O2 -MD -Z7 -EHsc -Gy -GR- -GF -GS- -W0 -WX -Gr -MP (CPP/Build.mak, with -MD selected by MY_DYNAMIC_LINK and the warning level lowered); MASM fast paths assembled with ml/ml64 -WX; -DEBUG -Brepro -OPT:NOREF -OPT:NOICF appended to upstream's link line",
     "built_artifact": "CPP/7zip/Bundles/Format7zF/x86/7z.dll",
-    "compiler": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35228 for x86",
+    "compiler": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35229 for x86",
     "component": "7z.dll",
     "family": "7-Zip",
-    "generated": "2026-09-23",
+    "generated": "2026-11-07",
     "is_blob": false,
     "license": "LGPL-2.1-or-later, with unRAR restriction; CPP/7zip/Compress/LzfseDecoder.cpp and C/ZstdDec.c BSD-3-Clause; C/Xxh64.c BSD-2-Clause",
     "mcrit": "data/7-Zip/x86/mcrit/7-Zip_26.03_msvc143_x86_7z.dll.mcrit",
@@ -1929,7 +1992,7 @@
       "type_info::`scalar deleting destructor'",
       "type_info::~type_info"
     ],
-    "sha256": "6c8dc35ae1d714c26bce6d3844bd2de321bbb0fff2b9cfe2e97530790a9290c9",
+    "sha256": "dd0187c10579ef5ee4ae7571b1ec3c3b201f52c4948af82643e42ddb9090d22e",
     "smda": "data/7-Zip/x86/smda/7-Zip_26.03_msvc143_x86_7z.dll.7z",
     "smda_version": "4.8.0",
     "source": {
@@ -1939,6 +2002,15 @@
     },
     "toolchain": "msvc143_x86",
     "upstream": "https://www.7-zip.org/",
+    "vendored_components": [
+      {
+        "name": "BLAKE2sp (rewritten from Samuel Neves' CC0 BLAKE2 code)",
+        "notes": "Measured on this image: 34 functions carry \"blake2\" in their name, all BLAKE2s/BLAKE2sp (0 BLAKE2b); heavily rewritten by Igor Pavlov, so an upstream build is not expected to match. No function of 10+ instructions shares a PicHash with the BLAKE2 2023-02-12 ref and sse msvc143 x86 images (data/BLAKE2).",
+        "source_path": "C/Blake2s.c",
+        "source_sha256": "9bd16d56cf8a88a6f43a8aa05d25eb55ee655064712781d7afd349b4edb323a5",
+        "upstream": "https://github.com/BLAKE2/BLAKE2"
+      }
+    ],
     "version": "26.03"
   }
 }
