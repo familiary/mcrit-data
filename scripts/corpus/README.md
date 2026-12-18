@@ -30,7 +30,8 @@ actually changes:
                                                 # for when the measured baseline
                                                 # has improved since a build
     python scripts/refresh_provenance.py        # re-derive licence, build flags,
-                                                # upstream and notes from recipes
+                                                # upstream, notes and
+                                                # vendored_components from recipes
 
 `refilter` exists because the glue baseline is measured rather than
 hardcoded, which keeps it from rotting with the next compiler but also lets

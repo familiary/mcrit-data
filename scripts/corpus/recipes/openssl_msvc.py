@@ -103,6 +103,7 @@ makefile template that generate it, not from a generated makefile.
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
+from ._vendored import OPENSSL as _VENDORED
 
 
 # LDFLAGS replaces the target's "/nologo /debug", so both are restated.
@@ -190,6 +191,7 @@ RECIPES = {
         ],
         toolchains=["msvc_x86", "msvc_x64"],
         requires=["perl"],
+        vendored_components=_VENDORED["1.1.1w", "msvc"],
         build_flags="/W3 /wd4090 /O2 /MD /Zi /Gs0 /GF /Gy (VC-WIN32 / "
                     "VC-WIN64A release defaults, unmodified), no-asm; "
                     "/nologo /debug /Brepro /OPT:NOREF /OPT:NOICF at link, "

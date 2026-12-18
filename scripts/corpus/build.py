@@ -56,6 +56,33 @@ def check_requirements(recipe):
         raise BuildError("missing required tools: %s" % ", ".join(missing))
 
 
+def check_vendored_sources(recipe, source_root):
+    """Fail if a declared vendored file is missing or not the declared one.
+
+    A VendoredComponent names a file and its digest in the pinned source.
+    Checking that against the tree actually built is what keeps the
+    declaration from describing a file a source bump has changed or removed.
+    """
+    import hashlib
+
+    problems = []
+    for component in recipe.vendored_components:
+        path = os.path.join(source_root, component.source_path)
+        try:
+            with open(path, "rb") as handle:
+                digest = hashlib.sha256(handle.read()).hexdigest()
+        except OSError:
+            problems.append("%s is not in the source tree" % component.source_path)
+            continue
+        if digest != component.source_sha256:
+            problems.append("%s has sha256 %s, the recipe declares %s"
+                            % (component.source_path, digest,
+                               component.source_sha256))
+    if problems:
+        raise BuildError("vendored_components do not match the source: "
+                         + "; ".join(problems))
+
+
 def run_build(recipe, toolchain_id, source_root, log_path, dependencies=None):
     """Execute every build step, then confirm the declared artefacts exist.
 

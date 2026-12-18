@@ -492,8 +492,12 @@ The libsodium 1.0.18 and 1.0.20 source trees also vendor the BLAKE2b reference
 implementation at `src/libsodium/crypto_generichash/blake2b/ref/blake2b-ref.c`
 (SHA-256 `b712bc4f00a81ecec8fef02825506334983fa99e549107dc175ff1f48e3b17f6`).
 That component is recorded for each libsodium artefact under
-`vendored_components`; the standalone BLAKE2 family covers the broader
-reference and SSE implementations.
+`vendored_components`, together with libsodium's copy of the P-H-C Argon2
+reference implementation (`src/libsodium/crypto_pwhash/argon2/`, eight files),
+which is vendored the same way and is what the argon2 family builds
+standalone; the standalone BLAKE2 family covers the broader reference and SSE
+implementations. The records are declared on the recipes
+(`scripts/corpus/recipes/_vendored.py`), so a rebuild writes them again.
 
 <!-- generated: libsodium -->
 | Name     | Version | Compiler | MCRIT | SMDA |

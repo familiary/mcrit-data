@@ -9,6 +9,7 @@ from the fetched archives over HTTPS.
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
+from ._vendored import SEVENZIP as _VENDORED
 
 
 # Five settings are all needed and none are obvious:
@@ -71,6 +72,7 @@ def _sevenzip(version, code, sha256, license, extra=""):
                             component="7z.dll")],
         toolchains=["mingw_x86", "mingw_x64"],
         build_flags="-O2, hand-written assembly disabled (needs asmc)",
+        vendored_components=_VENDORED[version, "mingw"],
         notes="USE_ASM= omits the assembly LZMA/AES/CRC/SHA fast paths, which "
               "need the MASM-syntax asmc assembler; nasm cannot substitute. "
               "Upstream's makefile strips the binary and compiles with "
