@@ -2152,6 +2152,23 @@ class VendoredComponentsTest(TempCase):
         with self.assertRaisesRegex(BuildError, "not in the source tree"):
             check_vendored_sources(recipe, root)
 
+    def test_source_digest_ignores_a_crlf_checkout(self):
+        # git on the Windows runners checks out with core.autocrlf=true.
+        from corpus.build import BuildError, check_vendored_sources
+        recipe = self._recipe()
+        recipe.vendored_components[0].source_sha256 = _sha256(b"x\ny\n")
+        recipe.vendored_components[1].source_sha256 = _sha256(b"o")
+        root = os.path.join(self.tmp, "src")
+        os.makedirs(os.path.join(root, "b2"))
+        with open(os.path.join(root, "b2", "blake2b.c"), "wb") as handle:
+            handle.write(b"x\r\ny\r\n")
+        self.write(os.path.join(root, "other.c"), "o")
+        check_vendored_sources(recipe, root)
+        with open(os.path.join(root, "b2", "blake2b.c"), "wb") as handle:
+            handle.write(b"x\r\nz\r\n")
+        with self.assertRaisesRegex(BuildError, "blake2b.c has sha256"):
+            check_vendored_sources(recipe, root)
+
     def test_refresh_restores_and_drops_them(self):
         sys.path.insert(0, os.path.dirname(os.path.dirname(
             os.path.dirname(os.path.abspath(__file__)))))

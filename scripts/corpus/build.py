@@ -88,6 +88,12 @@ def check_vendored_sources(recipe, source_root):
     A VendoredComponent names a file and its digest in the pinned source.
     Checking that against the tree actually built is what keeps the
     declaration from describing a file a source bump has changed or removed.
+
+    The digest is taken with CRLF line endings folded to LF. Declared digests
+    are of upstream's file as committed (LF), and git on the Windows runners
+    checks sources out with core.autocrlf=true, so the same file arrives
+    there with CRLF and a different digest - which failed every MSVC build of
+    a recipe with a declaration. Any other change to the file still fails.
     """
     import hashlib
 
@@ -96,7 +102,8 @@ def check_vendored_sources(recipe, source_root):
         path = os.path.join(source_root, component.source_path)
         try:
             with open(path, "rb") as handle:
-                digest = hashlib.sha256(handle.read()).hexdigest()
+                digest = hashlib.sha256(
+                    handle.read().replace(b"\r\n", b"\n")).hexdigest()
         except OSError:
             problems.append("%s is not in the source tree" % component.source_path)
             continue
