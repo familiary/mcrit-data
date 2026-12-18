@@ -12,8 +12,9 @@ Two programs, two recipes, one family. zip and unzip are versioned
 independently (3.0 and 6.0) and are different code bases, so each is built
 from its own tarball. Both are programs, not libraries - upstream's win32
 makefiles produce executables (plus zipcloak/zipnote/zipsplit and
-unzipsfx/unzip32.dll that are not built, below; funzip is built, see the end of
-the next section) - so the artefacts are
+unzipsfx/unzip32.dll, which the second pass at the end of this docstring
+builds as separate versions; funzip is built, see the end of the next
+section) - so the artefacts are
 EXEs and the deflate/inflate code is the reusable part inside them.
 
 Neither project publishes a checksum. Both tarballs were fetched from

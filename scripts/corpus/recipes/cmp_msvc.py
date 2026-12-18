@@ -2,9 +2,10 @@
 
 camgunz/cmp is compiled into c-toxcore and so into Crytox, and a Windows
 binary that carries it is built by whatever the host project uses - cl as
-often as gcc. data/cmp holds only the MinGW pair (v10, v20); these recipes add
-the same two tags under MSVC so a cl-built sample can match. The pins, the
-reasons for the two versions and the vendoring story are in cmp.py.
+often as gcc. These recipes build the same camgunz/cmp tags as the MinGW
+recipe (v10 and v20 first, v1, v3, v5, v17, v18 and v19 in the second pass
+below) under MSVC, so a cl-built sample can match. The pins, the reasons for
+the versions and the vendoring story are in cmp.py.
 
 A separate registry entry rather than another toolchain on the MinGW recipe,
 for the reason spelled out in sqlite3_msvc.py: one Recipe has one build list
@@ -168,7 +169,7 @@ def _cmp_msvc(version, git_ref):
                             pdb="cmp.pdb")],
         toolchains=["msvc_x86", "msvc_x64"],
         build_flags=_FLAGS,
-        notes="The same two tags as the MinGW recipe, so the artefacts can "
+        notes="The same tag as the MinGW recipe, so the artefacts can "
               "be compared directly. Upstream is unpatched; the export "
               "table is generated at build time from the compiled object "
               "because cmp.h has no export macro. Built against the DLL "

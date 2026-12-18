@@ -72,15 +72,15 @@ Versions, chosen by measured PicHash overlap of functions of 10+ instructions
 (x86 / x64, share of the first version's sample):
 
   v17 v18 v19 v20   99-100% against each other. v17..v20 differ by 0-4
-                    PicHashes: not worth a second row, so only v20 is kept.
+                    PicHashes, so the first revision kept only v20.
   v10 v20           50 / 46% of v10's 137 / 125, 45 / 41% of v20's 153 / 140
   v5  v10           94%  (v5 and v10 also have the same 365 symbols)
   v1  v3            93%; v1 against v20 only 22-30%, but v1 against v10 78%
 
 v10 is kept as the pre-rewrite representative (v17 added 14 functions and the
 reworked object-reading path) and v20 as the current tag, the one c-toxcore's
-copy descends from. v1, v3, v5 and v17-v19 were built and measured and are not
-committed.
+copy descends from. v1, v3, v5 and v17-v19 were built and measured in the
+first revision and not committed then; the second pass below commits them.
 
 Second pass: the tags the first revision built only to measure are committed
 as versions of their own (kept + removed = total, no exclusions;

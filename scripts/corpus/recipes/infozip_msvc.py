@@ -1,9 +1,10 @@
 """Info-ZIP zip 3.0 / 3.1c and unzip 6.0 / funzip 6.0 built with MSVC, beside the
 MinGW builds.
 
-The same two tarballs, the same two sha256 values and the same two EXEs as
-infozip.py (zip.exe, unzip.exe; zipcloak/zipnote/zipsplit, funzip, unzipsfx
-and unzip32.dll are left out for the reasons given there). The deflate and
+The same tarballs, the same sha256 values and the same programs as
+infozip.py: zip.exe, unzip.exe and funzip.exe, and since the second pass
+below zipcloak/zipnote/zipsplit, unzipsfx, unzip32.dll and the x86 assembler
+builds as separate versions. The deflate and
 inflate code in Info-ZIP is the reusable part, and it is carried by
 Windows-side tooling that is overwhelmingly cl-built.
 

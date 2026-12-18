@@ -458,7 +458,7 @@ Generated with `scripts/build_corpus.py`; see `data/libgcrypt/provenance.json` f
 
 ### libgpg-error<a id='libgpg-error'></a>
 
-libgpg-error provides the GnuPG error codes and the gpgrt runtime, and is imported by libgcrypt, GnuPG, libassuan and gpgme. Two versions, 1.35 and 1.61, shared library for MinGW-w64 and Linux (ELF, glibc), x86 and x64. The libgcrypt family links these builds of it.  
+libgpg-error provides the GnuPG error codes and the gpgrt runtime, and is imported by libgcrypt, GnuPG, libassuan and gpgme. Two versions, 1.35 and 1.61, shared library for MinGW-w64 and Linux (ELF, glibc), x86 and x64, and 1.47 for MinGW-w64 only. The libgcrypt family links the 1.35 and 1.61 builds.  
 Generated with `scripts/build_corpus.py`; see `data/libgpg-error/provenance.json` for source digests, compiler and flags.
 
 <!-- generated: libgpg-error -->
@@ -734,7 +734,7 @@ Generated with `scripts/build_corpus.py`; see `data/wolfSSL/provenance.json` for
 
 ### OpenSSL<a id='openssl'></a>
 
-OpenSSL is the largest body of crypto code in this corpus. The three versions are chosen for architecture rather than recency: 1.1.1 has no provider layer at all and is still by far the most encountered OpenSSL, 3.0 introduced the provider architecture, and 3.5 is the current LTS.  
+OpenSSL is the largest body of crypto code in this corpus. The three versions first built (1.1.1w, 3.0.15 and 3.5.8) are chosen for architecture rather than recency: 1.1.1 has no provider layer at all and is still by far the most encountered OpenSSL, 3.0 introduced the provider architecture, and 3.5 is the current LTS.  
 OpenSSL in the wild is overwhelmingly MSVC-built, so a MinGW reference matches those only weakly; its strength here is matching MinGW/GCC-built Windows binaries, and by proxy ELF builds.  
 The 1.0.x branch (1.0.1u, 1.0.2u) and the 0.9.x branch (0.9.6, 0.9.7e, 0.9.8zh) are added as Linux ELF builds, 1.0.2u also for MinGW and MSVC, and the 3.x releases for MSVC; the 0.9.x ELF files are x86 `libcrypto.a`/`libssl.a` archives linked whole into a shared object (see `scripts/corpus/recipes/openssl_linux.py` for what was measured and what was left out).  
 

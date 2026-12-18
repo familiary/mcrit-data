@@ -7,8 +7,10 @@ artefacts only. MinGW and MSVC lay out the same source differently, so a
 cl-built sample was answered by GCC code (see jansson_msvc.py for the pilot
 that measured the effect); hence this axis.
 
-Same pins as tinyxml.py: the SourceForge zip with its sha256 for TinyXML
-2.6.2, and tags 6.2.0, 9.0.0 and 11.0.0 for TinyXML2. A separate registry
+Same pins as tinyxml.py. The first revision built the SourceForge zip with
+its sha256 for TinyXML 2.6.2, and tags 6.2.0, 9.0.0 and 11.0.0 for TinyXML2.
+The sections below add the STL build, TinyXML2 2.0.2, 8.0.0 and 10.0.0 and
+every other TinyXML release. A separate registry
 entry rather than another toolchain on the MinGW recipe, for the reason in
 sqlite3_msvc.py: one Recipe has one build list and these steps are cmd.exe.
 

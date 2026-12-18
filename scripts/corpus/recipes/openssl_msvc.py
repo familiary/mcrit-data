@@ -55,13 +55,14 @@ a shipped libcrypto should know which way each difference runs.
 15 GB machine for the MinGW libcrypto and was OOM-killed once; a GitHub
 windows runner has 16 GB. Peak scales with function count, and the committed
 provenance gives those directly: 3.5.8 x64 libcrypto is 13206 functions,
-3.0.15 is 10944, **1.1.1w is 6546** - half of 3.5.8. One version only, and
-1.1.1w is the one: it halves the single measured failure mode, its .mcrit is
+3.0.15 is 10944, **1.1.1w is 6546** - half of 3.5.8. This recipe builds one
+version, and 1.1.1w is the one: it halves the single measured failure mode, its .mcrit is
 6.9 MB against 3.5.8's 13.9 MB so it is nowhere near
 config.MAX_COMMITTED_FILE_SIZE, and the MinGW recipe already records that
 1.1.1 "has no provider layer at all and is still by far the most encountered
-OpenSSL". If this proves cheap on the runner, 3.0.15 and then 3.5.8 are
-one-line additions.
+OpenSSL". It proved cheap enough on the runner: openssl_msvc_legacy.py adds
+1.0.2u, 3.0.15 and 3.5.8 under MSVC, so the MSVC axis spans the same releases
+as the MinGW one.
 
 A separate registry entry rather than another toolchain on the MinGW recipe,
 for the reason spelled out in sqlite3_msvc.py: one Recipe has one build list
@@ -215,10 +216,12 @@ RECIPES = {
               "representative. Everything above the primitives - ASN.1, "
               "X.509, EVP, BIO, the error tables, the engine and SSL layers "
               "- is the same source either way and is the overwhelming "
-              "majority of both artefacts. One version only, because "
-              "libcrypto is the largest sample in this corpus and its export "
-              "peaked at 9.4 GB resident on a 15 GB machine; 1.1.1w is half "
-              "the function count of 3.5.8. No dependencies: no zlib, and "
+              "majority of both artefacts. 1.1.1w was the first MSVC "
+              "version, because libcrypto is the largest sample in this "
+              "corpus and its export peaked at 9.4 GB resident on a 15 GB "
+              "machine; 1.1.1w is half the function count of 3.5.8. "
+              "openssl_msvc_legacy.py adds 1.0.2u, 3.0.15 and 3.5.8. "
+              "No dependencies: no zlib, and "
               "Windows supplies the entropy source. Built against the DLL "
               "runtime, so the MSVC C runtime is imported rather than linked "
               "in and stays attributed to data/MSVC. openssl.exe is not "
