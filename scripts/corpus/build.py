@@ -89,11 +89,14 @@ def check_vendored_sources(recipe, source_root):
     Checking that against the tree actually built is what keeps the
     declaration from describing a file a source bump has changed or removed.
 
-    The digest is taken with CRLF line endings folded to LF. Declared digests
-    are of upstream's file as committed (LF), and git on the Windows runners
-    checks sources out with core.autocrlf=true, so the same file arrives
-    there with CRLF and a different digest - which failed every MSVC build of
-    a recipe with a declaration. Any other change to the file still fails.
+    The file matches if its bytes do, or if they do once CRLF is folded to
+    LF. Declared digests are of upstream's file as published, and git on the
+    Windows runners checks sources out with core.autocrlf=true, so a file
+    committed with LF arrives there with CRLF and a different digest - which
+    failed every MSVC build of a recipe with a declaration. Folding is only
+    the fallback, because some upstreams publish CRLF themselves (7-Zip's
+    C/Blake2s.c) and their declared digest is of those bytes. Any other
+    change to the file still fails.
     """
     import hashlib
 
@@ -102,11 +105,15 @@ def check_vendored_sources(recipe, source_root):
         path = os.path.join(source_root, component.source_path)
         try:
             with open(path, "rb") as handle:
-                digest = hashlib.sha256(
-                    handle.read().replace(b"\r\n", b"\n")).hexdigest()
+                content = handle.read()
         except OSError:
             problems.append("%s is not in the source tree" % component.source_path)
             continue
+        digest = hashlib.sha256(content).hexdigest()
+        if digest != component.source_sha256 and b"\r\n" in content:
+            folded = hashlib.sha256(content.replace(b"\r\n", b"\n")).hexdigest()
+            if folded == component.source_sha256:
+                digest = folded
         if digest != component.source_sha256:
             problems.append("%s has sha256 %s, the recipe declares %s"
                             % (component.source_path, digest,
