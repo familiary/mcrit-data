@@ -33,6 +33,7 @@ either image.
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
+from ._vendored import equix_blake2b
 
 
 _VERSION = "tor-0.4.8.25"
@@ -82,6 +83,7 @@ def _recipe(flavor, toolchains):
         artifacts=[Artifact(**artifact_args)],
         toolchains=toolchains,
         build_flags=flags,
+        vendored_components=equix_blake2b(flavor),
         notes=("Compiled from Tor 0.4.8.25's vendored HashX and Equi-X C "
                "sources with the consumer's eight-byte HashX output size. "
                "Only the C translation units in src/ext/include.am are "
@@ -123,6 +125,7 @@ def _tevador(flavor, toolchains):
     recipe.version = "tevador-fb00f15"
     recipe.source = Source(git_url="https://github.com/tevador/equix.git",
                            git_ref=_TEVADOR_REF)
+    recipe.vendored_components = equix_blake2b(flavor, tevador=True)
     recipe.build = [BuildStep(recipe.build[0].command + " --root .")]
     if flavor == "msvc":
         recipe.build_flags += ("; advapi32.lib as well (upstream's huge-page "

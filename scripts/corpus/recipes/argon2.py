@@ -97,16 +97,19 @@ carries Argon2i and Argon2id and no Argon2d (no ``argon2d``-named function in
 any of the eight images; this image has ``argon2d_ctx``, ``argon2d_hash_raw``,
 ``argon2d_hash_encoded``, ``argon2d_verify`` and ``argon2d_verify_ctx``).
 
-The libsodium provenance note that issue 35 asks for is still owed, and
-cannot be written from here: data/libsodium lives on main and this branch's
-sparse tree does not hold it. What it should say, from the numbers above:
+The libsodium provenance note that issue 35 asks for now exists: the
+libsodium records carry these files under ``vendored_components`` (declared
+in recipes/_vendored.py). The findings behind it, from the numbers above:
 libsodium vendors a restructured Argon2 (crypto_pwhash/argon2/, derived from
 P-H-C/phc-winner-argon2 with run-time dispatched fill functions, BLAKE2b
 shared with generichash and Argon2d removed), 57 to 70 Argon2-named functions
 per image (14 to 28 of ten instructions or more), and none of them matches this
 family's MinGW images by PicHash. (The
-BLAKE2b reference code in libsodium has its own provenance record on the
-BLAKE2 branch.)
+BLAKE2b reference code in libsodium has its own record there too.)
+
+This family's own BLAKE2b (src/blake2/blake2b.c, and RandomX's copy of it)
+is declared the same way, on these recipes: it is why ``validate --deep``
+lists blake2b_increment_counter under argon2, BLAKE2 and EquiX.
 
 The Argon2d-subset question. RandomX vendors only the Argon2d addressing path
 (tevador/RandomX, commit 6fe0e390acc28a50bfe7f59603c2a6effae4a7cd:
@@ -149,6 +152,7 @@ blake2b_update, ___chkstk).
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
+from ._vendored import argon2_blake2b
 
 
 _MAKE = ("make libargon2.dll ARGON2_VERSION=20190702 CC={cc} OPTTARGET={opttarget} "
@@ -190,9 +194,11 @@ RECIPES = {
               "committed) shares 5 hashes with this image: index_alpha, "
               "blake2b_compress, blake2b_init_param, blake2b_update and "
               "___chkstk; the fill, initialize and validate functions "
-              "differ. The libsodium provenance note is still owed.",
+              "differ. libsodium's provenance records its Argon2 copy "
+              "under vendored_components.",
         build_flags="-O3 -std=c89 -g -march=x86-64 (x64) / -march=pentium4 (x86), "
                     "src/opt.c (Makefile default)",
+        vendored_components=argon2_blake2b("mingw"),
     ),
 }
 
@@ -218,6 +224,7 @@ RECIPES["argon2_20190702-ref"] = Recipe(
     artifacts=[Artifact(path="libargon2.dll", component="libargon2.dll")],
     toolchains=["mingw_x86", "mingw_x64"],
     build_flags="-O3 -std=c89 -g, src/ref.c (OPTTARGET=none: the Makefile's opt.c test fails and it selects ref.c, no -march)",
+    vendored_components=argon2_blake2b("mingw"),
     notes="Reference Argon2 at the same tag, built with "
           "OPTTARGET=none, for which the Makefile's own opt.c test fails, "
           "so it compiles the portable src/ref.c fill instead of the SSE2 "
@@ -255,6 +262,7 @@ RECIPES["argon2_randomx-6fe0e39"] = Recipe(
     artifacts=[Artifact(path="randomx-argon2.dll",
                         component="randomx-argon2.dll")],
     toolchains=["mingw_x86", "mingw_x64"],
+    vendored_components=argon2_blake2b("mingw", randomx=True),
     build_flags="-O3 -march=x86-64 (x64) / -march=pentium4 (x86); -mssse3 "
                 "on argon2_ssse3.c, -mavx2 on argon2_avx2.c; the five Argon2 "
                 "files of RandomX linked into one DLL",

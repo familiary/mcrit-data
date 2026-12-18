@@ -1,8 +1,11 @@
-"""Vendored third-party code in the OpenSSL, 7-Zip and libsodium sources.
+"""Vendored third-party code in the OpenSSL, 7-Zip, libsodium, argon2 and
+EquiX sources.
 
-Declarations for recipe.VendoredComponent, keyed (version, "mingw"/"msvc")
-and used by openssl.py, openssl_msvc.py, sevenzip.py, sevenzip_msvc.py,
-libsodium.py and libsodium_msvc.py. They were first written by hand into
+Declarations for recipe.VendoredComponent. OPENSSL, SEVENZIP and LIBSODIUM
+are keyed (version, "mingw"/"msvc") and used by openssl.py, openssl_msvc.py,
+sevenzip.py, sevenzip_msvc.py, libsodium.py and libsodium_msvc.py; the
+argon2 and EquiX declarations are built by argon2_blake2b() and
+equix_blake2b() at the end. The first three were first written by hand into
 those families' provenance.json (#84, alongside the standalone BLAKE2
 family) and are kept here so that a rebuild writes them again and
 refresh_provenance.py keeps the committed records in step; the text below
@@ -719,3 +722,126 @@ LIBSODIUM = {
         ),
     ],
 }
+
+
+# --- BLAKE2b inside argon2 and EquiX (familiary/mcrit-data#122).
+#
+# validate --deep reports blake2b_increment_counter (22 instructions, MSVC
+# x86) under BLAKE2, EquiX and argon2 at once. It is the same source three
+# times: the Argon2 reference package carries its own BLAKE2b
+# (src/blake2/blake2b.c, by two of the BLAKE2 authors), RandomX's Argon2
+# subset copies that file, and HashX copies it again as hashx/src/blake2.c
+# ("Original code from Argon2 reference source code package used under
+# CC0"). These declarations record that on the argon2 and EquiX entries.
+# The notes are measurements over the committed images: PicHashes of
+# functions of 10+ instructions shared with data/BLAKE2, data/argon2 and
+# data/EquiX of the same compiler and architecture.
+
+_BLAKE2 = "https://github.com/BLAKE2/BLAKE2"
+
+_MINGW_RUNTIME = ("the unnamed 15-instruction MinGW-w64 runtime routine that "
+                  "every MinGW image compared carries")
+
+
+def _argon2_msvc_notes(init_param, update):
+    return {
+        "x86": "Measured on this image: blake2b_increment_counter (22 "
+               "instructions) and rotr64 (18) share a PicHash with the "
+               "msvc143 x86 images of data/BLAKE2 and data/EquiX, and "
+               "blake2b_init0 (17), %s (63) and %s (98) with those of "
+               "data/EquiX, whose HashX carries a copy of this file."
+               % (init_param, update),
+        "x64": "Measured on this image: blake2b_init0 (17 instructions), %s "
+               "(48) and %s (76) share a PicHash with the msvc143 x64 images "
+               "of data/EquiX, whose HashX carries a copy of this file; no "
+               "function of 10+ instructions shares one with data/BLAKE2."
+               % (init_param, update),
+    }
+
+
+def argon2_blake2b(kind, randomx=False):
+    """argon2's BLAKE2b: the reference package's own, or RandomX's copy."""
+    if randomx:
+        name = ("BLAKE2b (RandomX's copy of the Argon2 reference package's "
+                "BLAKE2b, derived from the BLAKE2 reference implementation)")
+        digest = ("71284511ea05c25665bdd47114ff7e63"
+                  "a478f2773c3af557ca2fb56db29de721")
+        prefix = "randomx_"
+    else:
+        name = ("BLAKE2b (the Argon2 reference package's own copy, derived "
+                "from the BLAKE2 reference implementation)")
+        digest = ("52519ccbc1e48f489ff444091f630d05"
+                  "dadcc8f1ee61c5b7361e3a9618299c9a")
+        prefix = ""
+    if kind == "msvc":
+        notes = _argon2_msvc_notes(prefix + "blake2b_init_param",
+                                   prefix + "blake2b_update")
+    else:
+        text = ("Measured on this image: no named function of 10+ "
+                "instructions shares a PicHash with data/BLAKE2 or "
+                "data/EquiX; the only shared hash is " + _MINGW_RUNTIME + ".")
+        notes = {"x86": text, "x64": text}
+    return [VendoredComponent(name=name, source_path="src/blake2/blake2b.c",
+                              source_sha256=digest, upstream=_BLAKE2,
+                              notes_by_arch=notes)]
+
+
+# Measured notes per (build, kind); a build with no committed images gets
+# the declaration without a measurement.
+_EQUIX_NOTES = {
+    "msvc": {
+        "x86": "Measured on this image: blake2b_increment_counter (22 "
+               "instructions) and rotr64 (18) share a PicHash with the "
+               "msvc143 x86 images of data/BLAKE2 and data/argon2, and "
+               "blake2b_init0 (17), hashx_blake2b_init_param (63) and "
+               "hashx_blake2b_update (98) with those of data/argon2.",
+        "x64": "Measured on this image: blake2b_init0 (17 instructions), "
+               "hashx_blake2b_init_param (48) and hashx_blake2b_update (76) "
+               "share a PicHash with the msvc143 x64 images of data/argon2; "
+               "no function of 10+ instructions shares one with "
+               "data/BLAKE2.",
+    },
+    "mingw": {
+        "x86": "Measured on this image: _blake2b_compress (5251 "
+               "instructions) shares a PicHash with "
+               "BLAKE2_2023-02-12-ref_mingw13_x86_blake2-ref.dll; the only "
+               "other hash shared with data/BLAKE2 or data/argon2 is "
+               + _MINGW_RUNTIME + ".",
+        "x64": "Measured on this image: blake2b_compress (1682 "
+               "instructions) shares a PicHash with "
+               "BLAKE2_2023-02-12-ref_mingw13_x64_blake2-ref.dll; the only "
+               "other hash shared with data/BLAKE2 or data/argon2 is "
+               + _MINGW_RUNTIME + ".",
+    },
+    "linux": {
+        "x86": "Measured on this image: blake2b_compress (5705 "
+               "instructions) shares a PicHash with "
+               "BLAKE2_2023-02-12-ref_gcc14_x86_blake2-ref.so, and nothing "
+               "else of 10+ instructions with data/BLAKE2 or data/argon2.",
+        "x64": "Measured on this image: blake2b_compress (1653 "
+               "instructions) shares a PicHash with "
+               "BLAKE2_2023-02-12-ref_gcc14_x64_blake2-ref.so, and nothing "
+               "else of 10+ instructions with data/BLAKE2 or data/argon2.",
+    },
+}
+
+
+def equix_blake2b(flavor, tevador=False):
+    """HashX's blake2.c, in Tor's vendored tree or in tevador/equix."""
+    if tevador:
+        path = "hashx/src/blake2.c"
+        digest = ("7b84153c8a78fab4d559007ef1613e6f"
+                  "42a105d719ae0ee91f73348504e5b667")
+        # Only the MSVC images of the tevador build are committed.
+        notes = _EQUIX_NOTES["msvc"] if flavor == "msvc" else {}
+    else:
+        path = "src/ext/equix/hashx/src/blake2.c"
+        digest = ("d08af54bac5db5d48adc792d5483a9c4"
+                  "3e843cadada23736eed8470da1787250")
+        notes = _EQUIX_NOTES[flavor]
+    return [VendoredComponent(
+        name="BLAKE2b (HashX's blake2.c, the Argon2 reference package's "
+             "BLAKE2b used under CC0, derived from the BLAKE2 reference "
+             "implementation)",
+        source_path=path, source_sha256=digest, upstream=_BLAKE2,
+        notes_by_arch=notes)]
