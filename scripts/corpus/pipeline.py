@@ -142,6 +142,7 @@ def run_recipe(recipe, toolchain_ids=None, dry_run=False):
                     bitness=artifact.bitness,
                     base_addr=artifact.base_addr,
                     pdb_path=pdb_path,
+                    exclude_functions=recipe.exclude_functions,
                     dedupe=recipe.dedupe_functions,
                     duplicates=duplicates,
                 )
@@ -203,6 +204,12 @@ def run_recipe(recipe, toolchain_ids=None, dry_run=False):
             }
             if removed:
                 entry["removed_runtime_functions"] = sorted(removed)
+            if recipe.exclude_functions:
+                excluded = getattr(report, "excluded_function_count", 0)
+                entry["exclude_functions"] = list(recipe.exclude_functions)
+                entry["excluded_function_count"] = excluded
+                entry["num_functions_before_exclusion"] = (
+                    report.num_functions + excluded)
             if recipe.dedupe_functions:
                 entry["deduplicated_functions"] = len(duplicates)
             if artifact.inputs:
