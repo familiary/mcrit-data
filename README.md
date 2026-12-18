@@ -28,8 +28,10 @@ Compilers
 Libraries
 * [aPLib](#aplib)
 * [libzlib](#libzlib)
+* [argon2](#argon2)
 * [bzip2](#bzip2)
 * [cJSON](#cjson)
+* [Jansson](#jansson)
 * [libcurl](#libcurl)
 * [libevent](#libevent)
 * [liblzma](#liblzma)
@@ -45,6 +47,7 @@ Libraries
 * [libtiff](#libtiff)
 * [wolfSSL](#wolfssl)
 * [OpenSSL](#openssl)
+* [boringssl](#boringssl)
 * [Crypto++](#cryptopp)
 * [7-Zip](#7-zip)
 * [PCRE](#pcre)
@@ -147,14 +150,24 @@ Thanks to Check Point Research for processing VS 2015, 2017, 2019, and 2022.
 | VS 6    Express | 8168    | [x86](data/MSVC/x86/mcrit/VC6_Express_x86.mcrit)      | [x86](data/MSVC/x86/smda/VC6_Express_x86.7z)     |
 | VS 2003 Express | 3077    | [x86](data/MSVC/x86/mcrit/2003_Express_x86.mcrit)      | [x86](data/MSVC/x86/smda/2003_Express_x86.7z)     |
 | VS 2005 Express | 50727   | [x86](data/MSVC/x86/mcrit/2005_Express_x86.mcrit)      | [x86](data/MSVC/x86/smda/2005_Express_x86.7z)     |
-| VS 2008 Express | -----   | [x86](data/MSVC/x86/mcrit/2005_Express_x86.mcrit)      | [x86](data/MSVC/x86/smda/2005_Express_x86.7z)     |
+| VS 2008 Express | -----   | [x86](data/MSVC/x86/mcrit/2008_express_x86.mcrit)      | [x86](data/MSVC/x86/smda/2008_express_x86.7z)     |
 | VS 2010 Express | 30319   | [x86](data/MSVC/x86/mcrit/2010_Express_x86.mcrit)      | [x86](data/MSVC/x86/smda/2010_Express_x86.7z)     |
-| VS 2012 Express | -----   | [x86](data/MSVC/x86/mcrit/2012_Express_x86.mcrit) / [x64](data/MSVC/x64/mcrit/2012_Express_x64.mcrit)     | [x86](data/MSVC/x86/smda/2012_Express_x86.7z) / [x64](data/MSVC/x64/mcrit/2012_Express_x64.mcrit)    |
-| VS 2013 Express | -----   | [x86](data/MSVC/x86/mcrit/2013_Express_x86.mcrit) / [x64](data/MSVC/x64/mcrit/2013_Express_x64.mcrit)     | [x86](data/MSVC/x86/smda/2013_Express_x86.7z) / [x64](data/MSVC/x64/mcrit/2013_Express_x64.mcrit)    |
-| VS 2015 Pro     | -----   | [x86](data/MSVC/x86/mcrit/2015_Pro_x86.mcrit) / [x64](data/MSVC/x64/mcrit/2015_Pro_x64.mcrit)     | [x86](data/MSVC/x86/smda/2015_Pro_x86.7z) / [x64](data/MSVC/x64/mcrit/2015_Pro_x64.mcrit)    |
-| VS 2017 Pro     | -----   | [x86](data/MSVC/x86/mcrit/2017_Pro_x86.mcrit) / [x86-MFC](data/MSVC/x86/mcrit/2017_Pro_mfc_x86.mcrit) / [x64](data/MSVC/x64/mcrit/2017_Pro_x64.mcrit) / [x64-MFC](data/MSVC/x64/mcrit/2017_Pro_mfc_x64.mcrit)    | [x86](data/MSVC/x86/smda/2017_Pro_x86.7z) / [x86-MFC](data/MSVC/x86/smda/2017_Pro_mfc_x86.7z) / [x64](data/MSVC/x64/mcrit/2017_Pro_x64.mcrit) / [x64-MFC](data/MSVC/x64/mcrit/2017_Pro_mfc_x64.mcrit)   |
-| VS 2019 Pro     | -----   | [x86](data/MSVC/x86/mcrit/2019_Pro_x86.mcrit) / [x86-MFC](data/MSVC/x86/mcrit/2019_Pro_mfc_x86.mcrit) / [x64](data/MSVC/x64/mcrit/2019_Pro_x64.mcrit) / [x64-MFC](data/MSVC/x64/mcrit/2019_Pro_mfc_x64.mcrit)    | [x86](data/MSVC/x86/smda/2019_Pro_x86.7z) / [x86-MFC](data/MSVC/x86/smda/2019_Pro_mfc_x86.7z) / [x64](data/MSVC/x64/mcrit/2019_Pro_x64.mcrit) / [x64-MFC](data/MSVC/x64/mcrit/2019_Pro_mfc_x64.mcrit)   |
-| VS 2022 Pro     | -----   | x86 / [x86-MFC](data/MSVC/x86/mcrit/2022_Pro_mfc_x86.mcrit) / [x64](data/MSVC/x64/mcrit/2022_Pro_x64.mcrit) / [x64-MFC](data/MSVC/x64/mcrit/2022_Pro_mfc_x64.mcrit)    | [x86](data/MSVC/x86/smda/2022_Pro_x86.7z) / [x86-MFC](data/MSVC/x86/smda/2022_Pro_mfc_x86.7z) / [x64](data/MSVC/x64/mcrit/2022_Pro_x64.mcrit) / [x64-MFC](data/MSVC/x64/mcrit/2022_Pro_mfc_x64.mcrit)   |
+| VS 2012 Express | -----   | [x86](data/MSVC/x86/mcrit/2012_Express_x86.mcrit) / [x64](data/MSVC/x64/mcrit/2012_Express_x64.mcrit)     | [x86](data/MSVC/x86/smda/2012_Express_x86.7z) / [x64](data/MSVC/x64/smda/2012_Express_x64.7z)    |
+| VS 2013 Express | -----   | [x86](data/MSVC/x86/mcrit/2013_Express_x86.mcrit) / [x64](data/MSVC/x64/mcrit/2013_Express_x64.mcrit)     | [x86](data/MSVC/x86/smda/2013_Express_x86.7z) / [x64](data/MSVC/x64/smda/2013_Express_x64.7z)    |
+| VS 2015 Pro     | -----   | [x86](data/MSVC/x86/mcrit/2015_Pro_x86.mcrit) / [x64](data/MSVC/x64/mcrit/2015_Pro_x64.mcrit)     | [x86](data/MSVC/x86/smda/2015_Pro_x86.7z) / [x64](data/MSVC/x64/smda/2015_Pro_x64.7z)    |
+| VS 2017 Pro     | -----   | [x86](data/MSVC/x86/mcrit/2017_Pro_x86.mcrit) / [x86-MFC](data/MSVC/x86/mcrit/2017_Pro_mfc_x86.mcrit) / [x64](data/MSVC/x64/mcrit/2017_Pro_x64.mcrit) / [x64-MFC](data/MSVC/x64/mcrit/2017_Pro_mfc_x64.mcrit)    | [x86](data/MSVC/x86/smda/2017_Pro_x86.7z) / [x86-MFC](data/MSVC/x86/smda/2017_Pro_mfc_x86.7z) / [x64](data/MSVC/x64/smda/2017_Pro_x64.7z) / [x64-MFC](data/MSVC/x64/smda/2017_Pro_mfc_x64.7z)   |
+| VS 2019 Pro     | -----   | [x86](data/MSVC/x86/mcrit/2019_Pro_x86.mcrit) / [x86-MFC](data/MSVC/x86/mcrit/2019_Pro_mfc_x86.mcrit) / [x64](data/MSVC/x64/mcrit/2019_Pro_x64.mcrit) / [x64-MFC](data/MSVC/x64/mcrit/2019_Pro_mfc_x64.mcrit)    | [x86](data/MSVC/x86/smda/2019_Pro_x86.7z) / [x86-MFC](data/MSVC/x86/smda/2019_Pro_mfc_x86.7z) / [x64](data/MSVC/x64/smda/2019_Pro_x64.7z) / [x64-MFC](data/MSVC/x64/smda/2019_Pro_mfc_x64.7z)   |
+| VS 2022 Pro     | -----   | x86[^1] / [x86-MFC](data/MSVC/x86/mcrit/2022_Pro_mfc_x86.mcrit) / [x64](data/MSVC/x64/mcrit/2022_Pro_x64.mcrit) / [x64-MFC](data/MSVC/x64/mcrit/2022_Pro_mfc_x64.mcrit)    | [x86](data/MSVC/x86/smda/2022_Pro_x86.7z) / [x86-MFC](data/MSVC/x86/smda/2022_Pro_mfc_x86.7z) / [x64](data/MSVC/x64/smda/2022_Pro_x64.7z) / [x64-MFC](data/MSVC/x64/smda/2022_Pro_mfc_x64.7z)   |
+
+[^1]: The MCRIT export for 2022 x86 (non-MFC) exceeds GitHub's 100 MB per-file limit and was left out (commit 8151d81). The SMDA report is provided; the MCRIT export can be regenerated by importing the SMDA report.
+
+**Notes** (measured from the SMDA reports in `data/MSVC/*/smda`):
+
+* The "Version" column is filled only where it is known; the `version` field inside the reports is just a label (e.g. `2019-MFC`), not a compiler or toolset version, so the remaining entries are left as `-----`.
+* The 2022 MFC reports (x86 and x64) are identical in function count, `binary_size`, `binweight` and in the multiset of function names to the 2019 MFC reports (91,423 functions for x86, 48,846 for x64), so they appear to be the same content.
+* The 2022 non-MFC reports already contain many ATL/MFC-like function names (matching `ATL|Afx|CWnd|MFC|CString`: 50,711 of 153,528 for x86, 24,769 of 88,416 for x64).
+* The static UCRT (`libucrt.lib`, Windows Kits) is not part of these crawls: no function names containing `__acrt_` or `__stdio_common` occur in any of the reports.
+* There are no x64 builds for VS 2005, 2008 and 2010, no ARM/ARM64 builds, and no spectre/onecore/store variants (only `x86` and `x64` directories exist and none of the report file names indicates such a variant).
 
 ### MinGW<a id='mingw'></a>
 
@@ -298,6 +311,22 @@ The MinGW-w64 rows were built from unmodified upstream release tarballs with `sc
 | libzlib  | 2022-10-13 | 1.2.13  | MinGW-w64 GCC 13 | [x86 PE](data/libzlib/x86/mcrit/libzlib_1.2.13_mingw13_x86_zlib1.dll.mcrit) / [x64 PE](data/libzlib/x64/mcrit/libzlib_1.2.13_mingw13_x64_zlib1.dll.mcrit)   | [x86 PE](data/libzlib/x86/smda/libzlib_1.2.13_mingw13_x86_zlib1.dll.7z) / [x64 PE](data/libzlib/x64/smda/libzlib_1.2.13_mingw13_x64_zlib1.dll.7z)     |
 | libzlib  | 2024-01-22 | 1.3.1   | MinGW-w64 GCC 13 | [x86 PE](data/libzlib/x86/mcrit/libzlib_1.3.1_mingw13_x86_zlib1.dll.mcrit) / [x64 PE](data/libzlib/x64/mcrit/libzlib_1.3.1_mingw13_x64_zlib1.dll.mcrit)     | [x86 PE](data/libzlib/x86/smda/libzlib_1.3.1_mingw13_x86_zlib1.dll.7z) / [x64 PE](data/libzlib/x64/smda/libzlib_1.3.1_mingw13_x64_zlib1.dll.7z)       |
 
+### argon2<a id='argon2'></a>
+
+The Argon2 password-hashing reference implementation (P-H-C, release 20190702), the code that RandomX and XMRig derive their own Argon2 from. Built from `src/opt.c`, the Makefile's default on x86, at the SSE2 baseline. libsodium bundles its own Argon2 (`data/libsodium`); it is a restructured copy (57 to 70 Argon2-named functions per image, no Argon2d) that shares symbol names but no Argon2 function PicHash with the MinGW images (the only shared hash is an unnamed MinGW runtime routine). The MSVC x64 images do share 4 PicHashes with both MSVC x64 libsodium builds (`load_block`/`store_block` as one hash, `decode_decimal`, `b64_byte_to_char`, `b64_char_to_byte`) and the MSVC x86 images share none, so the two are largely complementary rather than duplicates. The portable `ref.c` differs from `opt.c` in two functions (`fill_block`, `fill_segment`) and is not built separately. The `20190702-ref` rows are the same tag with upstream's portable `ref.c` fill (under MSVC the vs2015 Argon2RefDll project), and the `randomx-6fe0e39` rows are the Argon2d subset tevador/RandomX vendors (names prefixed `randomx_`), built from RandomX's own five files.  
+Generated with `scripts/build_corpus.py`; see `data/argon2/provenance.json` for source digests, compiler and flags.
+
+<!-- generated: argon2 -->
+| Name     | Version | Compiler | MCRIT | SMDA |
+|----------|---------|----------|-------|------|
+| argon2 | 20190702 | MinGW-w64 GCC 13 | [x86 PE](data/argon2/x86/mcrit/argon2_20190702_mingw13_x86_libargon2.dll.mcrit) / [x64 PE](data/argon2/x64/mcrit/argon2_20190702_mingw13_x64_libargon2.dll.mcrit) | [x86 PE](data/argon2/x86/smda/argon2_20190702_mingw13_x86_libargon2.dll.7z) / [x64 PE](data/argon2/x64/smda/argon2_20190702_mingw13_x64_libargon2.dll.7z) |
+| argon2 | 20190702 | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/argon2/x86/mcrit/argon2_20190702_msvc143_x86_libargon2.dll.mcrit) / [x64 PE](data/argon2/x64/mcrit/argon2_20190702_msvc143_x64_libargon2.dll.mcrit) | [x86 PE](data/argon2/x86/smda/argon2_20190702_msvc143_x86_libargon2.dll.7z) / [x64 PE](data/argon2/x64/smda/argon2_20190702_msvc143_x64_libargon2.dll.7z) |
+| argon2 | 20190702-ref | MinGW-w64 GCC 13 | [x86 PE](data/argon2/x86/mcrit/argon2_20190702-ref_mingw13_x86_libargon2.dll.mcrit) / [x64 PE](data/argon2/x64/mcrit/argon2_20190702-ref_mingw13_x64_libargon2.dll.mcrit) | [x86 PE](data/argon2/x86/smda/argon2_20190702-ref_mingw13_x86_libargon2.dll.7z) / [x64 PE](data/argon2/x64/smda/argon2_20190702-ref_mingw13_x64_libargon2.dll.7z) |
+| argon2 | 20190702-ref | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/argon2/x86/mcrit/argon2_20190702-ref_msvc143_x86_libargon2.dll.mcrit) / [x64 PE](data/argon2/x64/mcrit/argon2_20190702-ref_msvc143_x64_libargon2.dll.mcrit) | [x86 PE](data/argon2/x86/smda/argon2_20190702-ref_msvc143_x86_libargon2.dll.7z) / [x64 PE](data/argon2/x64/smda/argon2_20190702-ref_msvc143_x64_libargon2.dll.7z) |
+| argon2 | randomx-6fe0e39 | MinGW-w64 GCC 13 | [x86 PE](data/argon2/x86/mcrit/argon2_randomx-6fe0e39_mingw13_x86_randomx-argon2.dll.mcrit) / [x64 PE](data/argon2/x64/mcrit/argon2_randomx-6fe0e39_mingw13_x64_randomx-argon2.dll.mcrit) | [x86 PE](data/argon2/x86/smda/argon2_randomx-6fe0e39_mingw13_x86_randomx-argon2.dll.7z) / [x64 PE](data/argon2/x64/smda/argon2_randomx-6fe0e39_mingw13_x64_randomx-argon2.dll.7z) |
+| argon2 | randomx-6fe0e39 | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/argon2/x86/mcrit/argon2_randomx-6fe0e39_msvc143_x86_randomx-argon2.dll.mcrit) / [x64 PE](data/argon2/x64/mcrit/argon2_randomx-6fe0e39_msvc143_x64_randomx-argon2.dll.mcrit) | [x86 PE](data/argon2/x86/smda/argon2_randomx-6fe0e39_msvc143_x86_randomx-argon2.dll.7z) / [x64 PE](data/argon2/x64/smda/argon2_randomx-6fe0e39_msvc143_x64_randomx-argon2.dll.7z) |
+<!-- /generated -->
+
 ### bzip2<a id='bzip2'></a>
 
 bzip2 is a Burrows-Wheeler compressor found in installers and archivers for over two decades.  
@@ -343,6 +372,23 @@ Generated with `scripts/build_corpus.py`; see `data/cmp/provenance.json` for sou
 | cmp | 20 | MinGW-w64 GCC 13 | [x86 PE](data/cmp/x86/mcrit/cmp_20_mingw13_x86_cmp.dll.mcrit) / [x64 PE](data/cmp/x64/mcrit/cmp_20_mingw13_x64_cmp.dll.mcrit) | [x86 PE](data/cmp/x86/smda/cmp_20_mingw13_x86_cmp.dll.7z) / [x64 PE](data/cmp/x64/smda/cmp_20_mingw13_x64_cmp.dll.7z) |
 | cmp | toktok-52bfcfa | MinGW-w64 GCC 13 | [x86 PE](data/cmp/x86/mcrit/cmp_toktok-52bfcfa_mingw13_x86_cmp-O3.dll.mcrit) / [x64 PE](data/cmp/x64/mcrit/cmp_toktok-52bfcfa_mingw13_x64_cmp-O3.dll.mcrit) | [x86 PE](data/cmp/x86/smda/cmp_toktok-52bfcfa_mingw13_x86_cmp-O3.dll.7z) / [x64 PE](data/cmp/x64/smda/cmp_toktok-52bfcfa_mingw13_x64_cmp-O3.dll.7z) |
 | cmp | toktok-52bfcfa | MinGW-w64 GCC 13 | [x86 PE](data/cmp/x86/mcrit/cmp_toktok-52bfcfa_mingw13_x86_cmp.dll.mcrit) / [x64 PE](data/cmp/x64/mcrit/cmp_toktok-52bfcfa_mingw13_x64_cmp.dll.mcrit) | [x86 PE](data/cmp/x86/smda/cmp_toktok-52bfcfa_mingw13_x86_cmp.dll.7z) / [x64 PE](data/cmp/x64/smda/cmp_toktok-52bfcfa_mingw13_x64_cmp.dll.7z) |
+### Jansson<a id='jansson'></a>
+
+Jansson is a C library for encoding, decoding and manipulating JSON, widely vendored into C software and shipped by Linux distributions. The 2.14 rows, the release between the two (and the last before the vendored `dtoa.c` of 2.15.0), were added in a second pass on all three toolchains.  
+Generated with `scripts/build_corpus.py`; see `data/Jansson/provenance.json` for source digests, compiler and flags.
+
+<!-- generated: Jansson -->
+| Name     | Version | Compiler | MCRIT | SMDA |
+|----------|---------|----------|-------|------|
+| Jansson | 2.13.1 | GCC 13 (Linux, glibc) | [x86 ELF](data/Jansson/x86/mcrit/Jansson_2.13.1_gcc13_x86_libjansson.so.mcrit) / [x64 ELF](data/Jansson/x64/mcrit/Jansson_2.13.1_gcc13_x64_libjansson.so.mcrit) | [x86 ELF](data/Jansson/x86/smda/Jansson_2.13.1_gcc13_x86_libjansson.so.7z) / [x64 ELF](data/Jansson/x64/smda/Jansson_2.13.1_gcc13_x64_libjansson.so.7z) |
+| Jansson | 2.13.1 | MinGW-w64 GCC 13 | [x86 PE](data/Jansson/x86/mcrit/Jansson_2.13.1_mingw13_x86_libjansson.dll.mcrit) / [x64 PE](data/Jansson/x64/mcrit/Jansson_2.13.1_mingw13_x64_libjansson.dll.mcrit) | [x86 PE](data/Jansson/x86/smda/Jansson_2.13.1_mingw13_x86_libjansson.dll.7z) / [x64 PE](data/Jansson/x64/smda/Jansson_2.13.1_mingw13_x64_libjansson.dll.7z) |
+| Jansson | 2.13.1 | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/Jansson/x86/mcrit/Jansson_2.13.1_msvc143_x86_jansson.dll.mcrit) / [x64 PE](data/Jansson/x64/mcrit/Jansson_2.13.1_msvc143_x64_jansson.dll.mcrit) | [x86 PE](data/Jansson/x86/smda/Jansson_2.13.1_msvc143_x86_jansson.dll.7z) / [x64 PE](data/Jansson/x64/smda/Jansson_2.13.1_msvc143_x64_jansson.dll.7z) |
+| Jansson | 2.14 | GCC 13 (Linux, glibc) | [x86 ELF](data/Jansson/x86/mcrit/Jansson_2.14_gcc13_x86_libjansson.so.mcrit) / [x64 ELF](data/Jansson/x64/mcrit/Jansson_2.14_gcc13_x64_libjansson.so.mcrit) | [x86 ELF](data/Jansson/x86/smda/Jansson_2.14_gcc13_x86_libjansson.so.7z) / [x64 ELF](data/Jansson/x64/smda/Jansson_2.14_gcc13_x64_libjansson.so.7z) |
+| Jansson | 2.14 | MinGW-w64 GCC 13 | [x86 PE](data/Jansson/x86/mcrit/Jansson_2.14_mingw13_x86_libjansson.dll.mcrit) / [x64 PE](data/Jansson/x64/mcrit/Jansson_2.14_mingw13_x64_libjansson.dll.mcrit) | [x86 PE](data/Jansson/x86/smda/Jansson_2.14_mingw13_x86_libjansson.dll.7z) / [x64 PE](data/Jansson/x64/smda/Jansson_2.14_mingw13_x64_libjansson.dll.7z) |
+| Jansson | 2.14 | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/Jansson/x86/mcrit/Jansson_2.14_msvc143_x86_jansson.dll.mcrit) / [x64 PE](data/Jansson/x64/mcrit/Jansson_2.14_msvc143_x64_jansson.dll.mcrit) | [x86 PE](data/Jansson/x86/smda/Jansson_2.14_msvc143_x86_jansson.dll.7z) / [x64 PE](data/Jansson/x64/smda/Jansson_2.14_msvc143_x64_jansson.dll.7z) |
+| Jansson | 2.15.1 | GCC 13 (Linux, glibc) | [x86 ELF](data/Jansson/x86/mcrit/Jansson_2.15.1_gcc13_x86_libjansson.so.mcrit) / [x64 ELF](data/Jansson/x64/mcrit/Jansson_2.15.1_gcc13_x64_libjansson.so.mcrit) | [x86 ELF](data/Jansson/x86/smda/Jansson_2.15.1_gcc13_x86_libjansson.so.7z) / [x64 ELF](data/Jansson/x64/smda/Jansson_2.15.1_gcc13_x64_libjansson.so.7z) |
+| Jansson | 2.15.1 | MinGW-w64 GCC 13 | [x86 PE](data/Jansson/x86/mcrit/Jansson_2.15.1_mingw13_x86_libjansson.dll.mcrit) / [x64 PE](data/Jansson/x64/mcrit/Jansson_2.15.1_mingw13_x64_libjansson.dll.mcrit) | [x86 PE](data/Jansson/x86/smda/Jansson_2.15.1_mingw13_x86_libjansson.dll.7z) / [x64 PE](data/Jansson/x64/smda/Jansson_2.15.1_mingw13_x64_libjansson.dll.7z) |
+| Jansson | 2.15.1 | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/Jansson/x86/mcrit/Jansson_2.15.1_msvc143_x86_jansson.dll.mcrit) / [x64 PE](data/Jansson/x64/mcrit/Jansson_2.15.1_msvc143_x64_jansson.dll.mcrit) | [x86 PE](data/Jansson/x86/smda/Jansson_2.15.1_msvc143_x86_jansson.dll.7z) / [x64 PE](data/Jansson/x64/smda/Jansson_2.15.1_msvc143_x64_jansson.dll.7z) |
 <!-- /generated -->
 
 ### libcurl<a id='libcurl'></a>
@@ -561,6 +607,24 @@ Generated with `scripts/build_corpus.py`; see `data/OpenSSL/provenance.json` for
 | OpenSSL | 3.0.15 | MinGW-w64 GCC 13 | [x86 PE](data/OpenSSL/x86/mcrit/OpenSSL_3.0.15_mingw13_x86_libssl.mcrit) / [x64 PE](data/OpenSSL/x64/mcrit/OpenSSL_3.0.15_mingw13_x64_libssl.mcrit) | [x86 PE](data/OpenSSL/x86/smda/OpenSSL_3.0.15_mingw13_x86_libssl.7z) / [x64 PE](data/OpenSSL/x64/smda/OpenSSL_3.0.15_mingw13_x64_libssl.7z) |
 | OpenSSL | 3.5.8 | MinGW-w64 GCC 13 | [x86 PE](data/OpenSSL/x86/mcrit/OpenSSL_3.5.8_mingw13_x86_libcrypto.mcrit) / [x64 PE](data/OpenSSL/x64/mcrit/OpenSSL_3.5.8_mingw13_x64_libcrypto.mcrit) | [x86 PE](data/OpenSSL/x86/smda/OpenSSL_3.5.8_mingw13_x86_libcrypto.7z) / [x64 PE](data/OpenSSL/x64/smda/OpenSSL_3.5.8_mingw13_x64_libcrypto.7z) |
 | OpenSSL | 3.5.8 | MinGW-w64 GCC 13 | [x86 PE](data/OpenSSL/x86/mcrit/OpenSSL_3.5.8_mingw13_x86_libssl.mcrit) / [x64 PE](data/OpenSSL/x64/mcrit/OpenSSL_3.5.8_mingw13_x64_libssl.mcrit) | [x86 PE](data/OpenSSL/x86/smda/OpenSSL_3.5.8_mingw13_x86_libssl.7z) / [x64 PE](data/OpenSSL/x64/smda/OpenSSL_3.5.8_mingw13_x64_libssl.7z) |
+<!-- /generated -->
+
+### boringssl<a id='boringssl'></a>
+
+Google's OpenSSL fork, `0.20260903.0` (commit `0ce57bbf`, the newest dated release tag), built standalone as four shared libraries per architecture: `libcrypto`, `libssl`, `libdecrepit` and `libpki`. One version only - boringssl has no release series to sample, and what it does have is a moving `main` that Chrome and Android pin by commit.  
+**The assembly is in these images.** `OPENSSL_NO_ASM` is off and boringssl's NASM output is assembled: 113 hand-written functions in the x64 `libcrypto` and 43 in x86 - `aes_hw_*`, `aesni_gcm_*`, `gcm_ghash_vpclmulqdq_*`, `sha256_block_data_order_hw`, `ecp_nistz256_*_adx`, `chacha20_poly1305_*_avx2`. Built with `OPENSSL_NO_ASM=ON` instead, the x64 `libcrypto` loses 219 symbols and 170560 bytes of `.text` and gains 28 C bodies in their place. That matters because the C fallbacks are not what any real boringssl carries, which is why the copy inside [gRPC](#grpc) is not recorded as this family: it needs `OPENSSL_NO_ASM` to link under mingw. The `fiat_p256_adx_*` routines that stops it are ELF/Apple-only in this tree, so a Windows boringssl does not contain them at all.  
+Function counts, x64 (x86): `libcrypto` 4635 (4465), of which 130 (138) are MinGW runtime removed by the glue filter, 52 (16) import thunks, 13 (13) libstdc++ instantiations, 8 (9) vendored fiat-crypto, 88 (45) unnamed - mostly local labels in the assembly - and 4344 (4244) boringssl's own. `libssl` 1778 (2314) has 407 (396) one-instruction thunks into `libcrypto.dll`; `libpki` 740 (1019) has 138 (127) and 116 (121) libstdc++ instantiations; `libdecrepit` is 207 (208).  
+Three of `libcrypto`'s runtime bodies are there because of this family: `gai_strerrorA`, `gai_strerrorW` and `wcstombs` reach it through boringssl's socket code, the glue baseline did not know them, and they had been sitting under [OpenSSL](#openssl)'s and [libevent](#libevent)'s names too since those families landed. The deep check only reports a PicHash shared by three or more families, so boringssl arriving is what made a long-standing leak visible rather than what caused it. mingw-w64 ships the first two as compiled objects in `libws2_32.a` rather than as header inlines, so anything linking `-lws2_32` and formatting a `getaddrinfo` error absorbs a body for them.  
+**52 (x64) and 70 (x86) of `libcrypto`'s PicHashes are shared with [OpenSSL](#openssl)**, nearly all under the same symbol name - `ASN1_TYPE_cmp`, `bn_mul_comba4`, `DES_encrypt3`. That is fork ancestry rather than misattribution, and a match that could be either is the truth about a fork. `validate --deep` does not report it, since it counts hashes shared by three or more families.  
+Generated with `scripts/build_corpus.py`; see `data/boringssl/provenance.json` for source digests, compiler and flags.
+
+<!-- generated: boringssl -->
+| Name     | Version | Compiler | MCRIT | SMDA |
+|----------|---------|----------|-------|------|
+| boringssl | 0.20260903.0 | MinGW-w64 GCC 13 | [x86 PE](data/boringssl/x86/mcrit/boringssl_0.20260903.0_mingw13_x86_crypto.dll.mcrit) / [x64 PE](data/boringssl/x64/mcrit/boringssl_0.20260903.0_mingw13_x64_crypto.dll.mcrit) | [x86 PE](data/boringssl/x86/smda/boringssl_0.20260903.0_mingw13_x86_crypto.dll.7z) / [x64 PE](data/boringssl/x64/smda/boringssl_0.20260903.0_mingw13_x64_crypto.dll.7z) |
+| boringssl | 0.20260903.0 | MinGW-w64 GCC 13 | [x86 PE](data/boringssl/x86/mcrit/boringssl_0.20260903.0_mingw13_x86_decrepit.dll.mcrit) / [x64 PE](data/boringssl/x64/mcrit/boringssl_0.20260903.0_mingw13_x64_decrepit.dll.mcrit) | [x86 PE](data/boringssl/x86/smda/boringssl_0.20260903.0_mingw13_x86_decrepit.dll.7z) / [x64 PE](data/boringssl/x64/smda/boringssl_0.20260903.0_mingw13_x64_decrepit.dll.7z) |
+| boringssl | 0.20260903.0 | MinGW-w64 GCC 13 | [x86 PE](data/boringssl/x86/mcrit/boringssl_0.20260903.0_mingw13_x86_pki.dll.mcrit) / [x64 PE](data/boringssl/x64/mcrit/boringssl_0.20260903.0_mingw13_x64_pki.dll.mcrit) | [x86 PE](data/boringssl/x86/smda/boringssl_0.20260903.0_mingw13_x86_pki.dll.7z) / [x64 PE](data/boringssl/x64/smda/boringssl_0.20260903.0_mingw13_x64_pki.dll.7z) |
+| boringssl | 0.20260903.0 | MinGW-w64 GCC 13 | [x86 PE](data/boringssl/x86/mcrit/boringssl_0.20260903.0_mingw13_x86_ssl.dll.mcrit) / [x64 PE](data/boringssl/x64/mcrit/boringssl_0.20260903.0_mingw13_x64_ssl.dll.mcrit) | [x86 PE](data/boringssl/x86/smda/boringssl_0.20260903.0_mingw13_x86_ssl.dll.7z) / [x64 PE](data/boringssl/x64/smda/boringssl_0.20260903.0_mingw13_x64_ssl.dll.7z) |
 <!-- /generated -->
 
 ### Crypto++<a id='cryptopp'></a>
@@ -984,6 +1048,10 @@ The project carries no licence of any kind - no LICENSE or COPYING file and no c
 Generated with `scripts/build_corpus.py`; see `data/Hidden/provenance.json` for source digests, compiler and flags.
 
 <!-- generated: Hidden -->
+| Name     | Version | Compiler | MCRIT | SMDA |
+|----------|---------|----------|-------|------|
+| Hidden | 2022-07-14 | MSVC 19.44 (Visual Studio 2022, v143) | [x64 PE](data/Hidden/x64/mcrit/Hidden_2022-07-14_msvc143_x64_Hidden.sys.mcrit) | [x64 PE](data/Hidden/x64/smda/Hidden_2022-07-14_msvc143_x64_Hidden.sys.7z) |
+| Hidden | 2022-07-14 | MSVC 19.44 (Visual Studio 2022, v143) | [x64 PE](data/Hidden/x64/mcrit/Hidden_2022-07-14_msvc143_x64_HiddenCLI.exe.mcrit) | [x64 PE](data/Hidden/x64/smda/Hidden_2022-07-14_msvc143_x64_HiddenCLI.exe.7z) |
 <!-- /generated -->
 
 ## String obfuscation
