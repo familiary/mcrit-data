@@ -174,8 +174,8 @@ RECIPES = {
 # exactly what cmp-O3.dll already records and it would add nothing. Keeping
 # cmp's functions inside libtoxcore.dll itself, at their positions in that
 # image, would need Recipe.exclude_functions to set c-toxcore's own code
-# aside, which this branch's pipeline does not have; that image is the
-# c-toxcore family's, which links cmp separately.
+# aside. That field is in recipe.py, but no recipe here uses it this way, and
+# that image is the c-toxcore family's, which links cmp separately.
 
 
 # The tags the first revision built only to measure and did not commit (v1,
