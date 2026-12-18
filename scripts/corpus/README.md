@@ -412,7 +412,8 @@ grown to Hidden, Lua, MemoryModule and bzip2, and the whole-corpus run the
 sixth round was measured against reports it across five. Both numbers are
 before that round; it empties the bucket only once the MSVC families are
 rebuilt with the new baseline, which is a Windows job and not a `refilter`
-one.
+one. RealBlindingEDR's five x64 artefacts carry the same 99-instruction
+body until they are rebuilt the same way.
 
 That last step is the useful control. It added six MSVC families and eight
 ELF artefacts, among them five separate implementations of the same WOW64
