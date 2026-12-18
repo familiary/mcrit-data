@@ -23,9 +23,13 @@ of MinGW's -O2; /Zi gives a PDB so non-exported functions are named. At link:
 (see README.md, "The MSVC half").
 
 Exports. MinGW's ld exports every global symbol, whereas link.exe exports
-nothing without a .def, so one is written beside the source tree
-(`..\\nanopb-<arch>.def`, outside the checkout) listing the global functions
-of the default no-define build of that version. That list was taken from `nm`
+nothing without a .def, so the build writes one into the per-architecture
+output directory (`build-<arch>\\nanopb.def`) listing the global functions
+of the default no-define build of that version. (The images first committed
+were linked from the same list written to `..\\nanopb-<arch>.def`, beside
+the checkout; the export list, and so the DLL, is the same either way, and
+the per-architecture path keeps an x86 and an x64 build of one tree from
+sharing, or reusing a stale copy of, one file.) That list was taken from `nm`
 over a gcc -O2 compile of the three files at each tag, so it is the same API
 the MinGW DLL exports: 34 names at 0.3.9.10, 35 at 0.4.5 and 36 at 0.4.9.2
 (pb_release exists only from 0.4.9.2 without PB_ENABLE_MALLOC). The DLL is
@@ -284,14 +288,14 @@ def _def_step(version):
     # would end up in the name.
     names = ["EXPORTS"] + _EXPORTS[version].split()
     return BuildStep("(" + "& ".join("echo " + n for n in names)
-                     + ") > ..\\nanopb-{arch}.def")
+                     + ") > build-{arch}\\nanopb.def")
 
 
 _COMPILE = ('cl /nologo /LD /O2 /MD /Zi /I. /Fobuild-{arch}\\ '
             '/Fdbuild-{arch}\\protobuf-nanopb.pdb '
             '/Febuild-{arch}\\protobuf-nanopb.dll '
             'pb_common.c pb_decode.c pb_encode.c '
-            '/link /DEF:..\\nanopb-{arch}.def /DEBUG /Brepro /INCREMENTAL:NO '
+            '/link /DEF:build-{arch}\\nanopb.def /DEBUG /Brepro /INCREMENTAL:NO '
             '/OPT:NOREF /OPT:NOICF '
             '/PDB:build-{arch}\\protobuf-nanopb.pdb')
 
@@ -302,7 +306,7 @@ _COMPILE_O1 = ('cl /nologo /LD /O1 /MD /Zi /I. /Fobuild-O1-{arch}\\ '
                '/Fdbuild-O1-{arch}\\protobuf-nanopb-O1.pdb '
                '/Febuild-O1-{arch}\\protobuf-nanopb-O1.dll '
                'pb_common.c pb_decode.c pb_encode.c '
-               '/link /DEF:..\\nanopb-{arch}.def /DEBUG /Brepro '
+               '/link /DEF:build-{arch}\\nanopb.def /DEBUG /Brepro '
                '/INCREMENTAL:NO /OPT:NOREF /OPT:NOICF '
                '/PDB:build-O1-{arch}\\protobuf-nanopb-O1.pdb')
 
@@ -480,8 +484,8 @@ def _nanopb_msvc(version, generated=False):
                                       "/OPT:NOREF /OPT:NOICF at link")]
     notes = ("Same tag as the MinGW recipe, same three files. Built against "
              "the DLL runtime so the MSVC C runtime stays attributed to "
-             "data/MSVC. Exports come from a .def written outside the "
-             "source tree. Evidence for inclusion is naming only.")
+             "data/MSVC. Exports come from a .def the build writes. "
+             "Evidence for inclusion is naming only.")
     if generated:
         steps = steps[:-1] + _generate_steps(version)
         # 0.4.9.2 keeps the text it was imported with.

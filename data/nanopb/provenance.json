@@ -7917,7 +7917,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x64/mcrit/nanopb_0.3.9.10_msvc143_x64_protobuf-nanopb-O1.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 80,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -8073,7 +8073,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x64/mcrit/nanopb_0.3.9.10_msvc143_x64_protobuf-nanopb-all.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 85,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -8231,7 +8231,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x64/mcrit/nanopb_0.3.9.10_msvc143_x64_protobuf-nanopb-big.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 85,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -8389,7 +8389,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x64/mcrit/nanopb_0.3.9.10_msvc143_x64_protobuf-nanopb-small.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 80,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -8545,7 +8545,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x64/mcrit/nanopb_0.3.9.10_msvc143_x64_protobuf-nanopb.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 80,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -8701,7 +8701,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x86/mcrit/nanopb_0.3.9.10_msvc143_x86_protobuf-nanopb-O1.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 80,
     "removed_runtime_functions": [
       "DllMain",
@@ -8853,7 +8853,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x86/mcrit/nanopb_0.3.9.10_msvc143_x86_protobuf-nanopb-all.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 89,
     "removed_runtime_functions": [
       "DllMain",
@@ -9007,7 +9007,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x86/mcrit/nanopb_0.3.9.10_msvc143_x86_protobuf-nanopb-big.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 89,
     "removed_runtime_functions": [
       "DllMain",
@@ -9161,7 +9161,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x86/mcrit/nanopb_0.3.9.10_msvc143_x86_protobuf-nanopb-small.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 83,
     "removed_runtime_functions": [
       "DllMain",
@@ -9313,7 +9313,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x86/mcrit/nanopb_0.3.9.10_msvc143_x86_protobuf-nanopb.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto with the sizes inline, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 83,
     "removed_runtime_functions": [
       "DllMain",
@@ -17372,7 +17372,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x64/mcrit/nanopb_0.4.5_msvc143_x64_protobuf-nanopb-O1.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 77,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -17528,7 +17528,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x64/mcrit/nanopb_0.4.5_msvc143_x64_protobuf-nanopb-all.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 82,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -17686,7 +17686,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x64/mcrit/nanopb_0.4.5_msvc143_x64_protobuf-nanopb-big.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 82,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -17844,7 +17844,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x64/mcrit/nanopb_0.4.5_msvc143_x64_protobuf-nanopb-small.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 77,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -18000,7 +18000,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x64/mcrit/nanopb_0.4.5_msvc143_x64_protobuf-nanopb.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 77,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -18156,7 +18156,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x86/mcrit/nanopb_0.4.5_msvc143_x86_protobuf-nanopb-O1.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 77,
     "removed_runtime_functions": [
       "DllMain",
@@ -18308,7 +18308,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x86/mcrit/nanopb_0.4.5_msvc143_x86_protobuf-nanopb-all.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 84,
     "removed_runtime_functions": [
       "DllMain",
@@ -18462,7 +18462,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x86/mcrit/nanopb_0.4.5_msvc143_x86_protobuf-nanopb-big.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 85,
     "removed_runtime_functions": [
       "DllMain",
@@ -18616,7 +18616,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x86/mcrit/nanopb_0.4.5_msvc143_x86_protobuf-nanopb-small.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 80,
     "removed_runtime_functions": [
       "DllMain",
@@ -18768,7 +18768,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x86/mcrit/nanopb_0.4.5_msvc143_x86_protobuf-nanopb.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1) and the PB_* defines named in their build_flags.",
     "num_functions": 79,
     "removed_runtime_functions": [
       "DllMain",
@@ -26859,7 +26859,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x64/mcrit/nanopb_0.4.9.2_msvc143_x64_protobuf-nanopb-O1.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
     "num_functions": 78,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -27015,7 +27015,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x64/mcrit/nanopb_0.4.9.2_msvc143_x64_protobuf-nanopb-all.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
     "num_functions": 82,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -27173,7 +27173,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x64/mcrit/nanopb_0.4.9.2_msvc143_x64_protobuf-nanopb-big.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
     "num_functions": 82,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -27331,7 +27331,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x64/mcrit/nanopb_0.4.9.2_msvc143_x64_protobuf-nanopb-small.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
     "num_functions": 78,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -27487,7 +27487,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x64/mcrit/nanopb_0.4.9.2_msvc143_x64_protobuf-nanopb.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
     "num_functions": 78,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -27643,7 +27643,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x86/mcrit/nanopb_0.4.9.2_msvc143_x86_protobuf-nanopb-O1.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
     "num_functions": 78,
     "removed_runtime_functions": [
       "DllMain",
@@ -27795,7 +27795,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x86/mcrit/nanopb_0.4.9.2_msvc143_x86_protobuf-nanopb-all.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
     "num_functions": 83,
     "removed_runtime_functions": [
       "DllMain",
@@ -27949,7 +27949,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x86/mcrit/nanopb_0.4.9.2_msvc143_x86_protobuf-nanopb-big.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
     "num_functions": 83,
     "removed_runtime_functions": [
       "DllMain",
@@ -28103,7 +28103,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x86/mcrit/nanopb_0.4.9.2_msvc143_x86_protobuf-nanopb-small.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
     "num_functions": 79,
     "removed_runtime_functions": [
       "DllMain",
@@ -28255,7 +28255,7 @@
     "is_blob": false,
     "license": "Zlib",
     "mcrit": "data/nanopb/x86/mcrit/nanopb_0.4.9.2_msvc143_x86_protobuf-nanopb.dll.mcrit",
-    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def written outside the source tree. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
+    "notes": "Same tag as the MinGW recipe, same three files. Built against the DLL runtime so the MSVC C runtime stays attributed to data/MSVC. Exports come from a .def the build writes. Evidence for inclusion is naming only. The -all, -small and -big DLLs add the generated driver.pb.c (nanopb_generator.py over a minimal driver.proto and driver.options, protoc from grpcio-tools==1.85.1) and the PB_* defines named in their build_flags.",
     "num_functions": 79,
     "removed_runtime_functions": [
       "DllMain",
