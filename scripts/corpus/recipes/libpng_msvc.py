@@ -66,6 +66,7 @@ What was read rather than assumed:
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
+from ._zlib_mirrors import zlib_mirrors
 
 
 _ZLIB_VERSION = "1.3.1"
@@ -123,7 +124,7 @@ RECIPES = {
         # does not.
         extra_sources={"zlib_archive": Source(
             url="https://zlib.net/fossils/zlib-%s.tar.gz" % _ZLIB_VERSION,
-            sha256=_ZLIB_SHA256)},
+            sha256=_ZLIB_SHA256, mirrors=zlib_mirrors(_ZLIB_VERSION))},
         build=[
             BuildStep(_UNPACK_ZLIB),
             BuildStep(_RENAME_ZLIB),
