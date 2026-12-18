@@ -324,15 +324,18 @@ jobs:
           if (-not $recipes) { throw "there are no recipes to build" }
           Write-Host "building $($recipes.Count) recipe(s): $($recipes -join ', ')"
           New-Item -ItemType Directory -Force -Path build | Out-Null
-          # The MSVC_CRT / MSVC_UCRT recipes disassemble whole static runtime
-          # libraries, and one interpreter that has done that keeps the memory:
+          # The MSVC_CRT / MSVC_UCRT / MSVC_TOOLSETS recipes disassemble whole
+          # static runtime libraries, and one interpreter that has done that
+          # keeps the memory:
           # with them first in a single all-msvc process, the x64 leg later ran
           # out of it (cl C1060 "out of heap space", MSBuild
           # OutOfMemoryException) in q3vm, re2, sqlite3, protobuf and wolfSSL,
-          # which build fine without them. Each group gets its own process, and
+          # which build fine without them (with the toolset recipes first, the
+          # rest slowed from about 100 recipes an hour to 11 and hit the job's
+          # time limit). Each group gets its own process, and
           # the first non-zero exit is the step's.
-          $runtime = @($recipes | Where-Object { $_ -match '^MSVC_U?CRT_' })
-          $others = @($recipes | Where-Object { $_ -notmatch '^MSVC_U?CRT_' })
+          $runtime = @($recipes | Where-Object { $_ -match '^MSVC_(U?CRT|TOOLSETS)_' })
+          $others = @($recipes | Where-Object { $_ -notmatch '^MSVC_(U?CRT|TOOLSETS)_' })
           Remove-Item -Force -ErrorAction SilentlyContinue build/build-output.txt
           $code = 0
           foreach ($group in @(, $others) + @(, $runtime)) {
