@@ -27,6 +27,17 @@ the build tree carries ``-DOPENSSL_NO_ASM`` - it appears only in
 ``CMakeCache.txt``, as ``OFF``. ``CMAKE_ASM_NASM_COMPILER=nasm`` names the host nasm, and
 CMake picks ``-f win64`` or ``-f win32`` by itself from the target.
 
+**Which nasm.** The recipe does not install nasm; it uses the build host's
+(``requires``), so it cannot pin it. What it can do is record it:
+``host_tools`` makes the pipeline run ``nasm -v`` before building and write
+the line it prints into every entry under ``host_tools``. That came after
+the images committed on 2026-09-28 were built, and the nasm version used for
+those was not recorded anywhere (not in provenance, the commit or the PR),
+so their entries have no ``host_tools`` and nothing here should be read as
+saying which version it was. The host this note was written on has
+NASM 2.16.01 (Ubuntu's nasm 2.16.01-1build1); that is not evidence about
+the committed build.
+
 **The fiat adx routines are not part of a Windows boringssl, and that is what
 the gRPC note got wrong.** ``fiat_p256_adx_mul``, ``fiat_p256_adx_sqr`` and the
 curve25519 pair are GNU as ``.S`` files written for the SysV ABI, and at this
@@ -203,6 +214,8 @@ RECIPES = {
         # nasm assembles the perlasm output. Go is not needed: gen/ is
         # committed, and Go only regenerates it and runs the tests.
         requires=["nasm"],
+        # Not installed by the recipe, so not pinned by it; recorded instead.
+        host_tools={"nasm": ["nasm", "-v"]},
         build_flags="-O3 -DNDEBUG -ggdb (CMake Release, boringssl's own), "
                     "-msse2 on x86 as boringssl's assembly requires; "
                     "OPENSSL_NO_ASM=OFF, the NASM *-win.asm output assembled "
@@ -236,6 +249,11 @@ RECIPES = {
               "on __x86_64__ instead of the ELF and Apple check this tag "
               "has. About 50 to 70 PicHashes per architecture are shared "
               "with the OpenSSL family, almost all under the same symbol "
-              "name, which is fork ancestry rather than misattribution.",
+              "name, which is fork ancestry rather than misattribution. "
+              "The assembly is assembled by the build host's nasm, which "
+              "the recipe does not install; a build records its version "
+              "under host_tools. The images first committed (2026-09-28) "
+              "predate that, and the nasm version they were built with was "
+              "not recorded.",
     ),
 }

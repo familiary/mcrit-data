@@ -2169,6 +2169,40 @@ class VendoredComponentsTest(TempCase):
         self.assertIsNone(desired["vendored_components"])
 
 
+class HostToolsTest(unittest.TestCase):
+    """A host tool the recipe declares has its version recorded, or fails."""
+
+    def _recipe(self, tools):
+        from corpus.recipe import Recipe, Source
+        return Recipe(family="Fam", version="1.0", source=Source(url="u"),
+                      build=[], artifacts=[], toolchains=[], host_tools=tools)
+
+    def test_first_line_is_recorded(self):
+        from corpus.build import host_tool_versions
+        tools = {"py": [sys.executable, "-c",
+                        "print(); print('Tool version 1.2'); print('more')"]}
+        self.assertEqual(host_tool_versions(self._recipe(tools)),
+                         {"py": "Tool version 1.2"})
+
+    def test_stderr_counts_too(self):
+        from corpus.build import host_tool_versions
+        tools = {"py": [sys.executable, "-c",
+                        "import sys; sys.stderr.write('v9\\n')"]}
+        self.assertEqual(host_tool_versions(self._recipe(tools)), {"py": "v9"})
+
+    def test_missing_failing_or_silent_tool_is_an_error(self):
+        from corpus.build import BuildError, host_tool_versions
+        for argv in (["/nonexistent/tool", "-v"],
+                     [sys.executable, "-c", "raise SystemExit(3)"],
+                     [sys.executable, "-c", "pass"]):
+            with self.assertRaises(BuildError):
+                host_tool_versions(self._recipe({"t": argv}))
+
+    def test_no_tools_records_nothing(self):
+        from corpus.build import host_tool_versions
+        self.assertEqual(host_tool_versions(self._recipe({})), {})
+
+
 def _sha256(data):
     import hashlib
     return hashlib.sha256(data).hexdigest()

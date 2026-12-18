@@ -8,7 +8,7 @@ import subprocess
 
 from . import config, package
 from .build import (BuildError, check_requirements, check_vendored_sources,
-                    run_build)
+                    host_tool_versions, run_build)
 from .export import export_reports
 from .fetch import fetch_dependency, fetch_source
 from .smdaify import smdaify
@@ -97,6 +97,7 @@ def run_recipe(recipe, toolchain_ids=None, dry_run=False):
             # multi-recipe run. Both run before anything is fetched or built,
             # so a host that cannot finish the job says so immediately.
             check_requirements(recipe)
+            tool_versions = host_tool_versions(recipe)
             package.check_7z()
         except (BuildError, RuntimeError) as error:
             LOGGER.error("%s failed: %s", name, error)
@@ -217,6 +218,8 @@ def run_recipe(recipe, toolchain_ids=None, dry_run=False):
             vendored = recipe.vendored_provenance(artifact, arch)
             if vendored:
                 entry["vendored_components"] = vendored
+            if tool_versions:
+                entry["host_tools"] = dict(tool_versions)
             package.write_provenance(artifact.family or recipe.family, {slug: entry})
             LOGGER.info("%s: %d functions", slug, report.num_functions)
             results.append({"name": slug, "status": "ok", "functions": report.num_functions,

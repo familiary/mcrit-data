@@ -204,6 +204,14 @@ class Recipe:
     # Third-party code the source tree carries and the artefacts compile in;
     # see VendoredComponent.
     vendored_components: List[VendoredComponent] = field(default_factory=list)
+    # Host tools whose version the build depends on but the recipe does not
+    # install - the compiler is recorded already, an assembler such as nasm
+    # is not - as {name: argv of a command that prints its version}. The
+    # pipeline runs each before building and records the first line it
+    # prints under ``host_tools`` in every entry the build writes. A tool
+    # that cannot report its version fails the build rather than going
+    # unrecorded.
+    host_tools: Dict[str, List[str]] = field(default_factory=dict)
 
     def vendored_provenance(self, artifact, arch):
         """``vendored_components`` for one artefact and arch, or None."""

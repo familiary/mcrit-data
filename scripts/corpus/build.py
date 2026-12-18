@@ -56,6 +56,32 @@ def check_requirements(recipe):
         raise BuildError("missing required tools: %s" % ", ".join(missing))
 
 
+def host_tool_versions(recipe):
+    """{tool: version line} for every tool in ``recipe.host_tools``.
+
+    The first non-empty line the command prints, stdout before stderr, the
+    way Toolchain.version reads a compiler banner. A command that is missing,
+    fails, or prints nothing is a BuildError: the point of declaring the tool
+    is that its version ends up in provenance, and a build that cannot say
+    which one it used should not produce records that look complete.
+    """
+    versions = {}
+    for tool, argv in sorted(recipe.host_tools.items()):
+        try:
+            out = subprocess.run(list(argv), capture_output=True, text=True,
+                                 check=True)
+        except (OSError, subprocess.CalledProcessError) as error:
+            raise BuildError("cannot read the version of host tool %s (%s): %s"
+                             % (tool, " ".join(argv), error))
+        lines = [line.strip() for line in (out.stdout + "\n" + out.stderr)
+                 .splitlines() if line.strip()]
+        if not lines:
+            raise BuildError("host tool %s printed no version (%s)"
+                             % (tool, " ".join(argv)))
+        versions[tool] = lines[0]
+    return versions
+
+
 def check_vendored_sources(recipe, source_root):
     """Fail if a declared vendored file is missing or not the declared one.
 
