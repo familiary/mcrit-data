@@ -406,6 +406,14 @@ def _generate_steps(version):
         BuildStep("if not exist gen mkdir gen"),
     ]
     if style == "proto":
+        # As in nanopb.py: 0.4.5 would make generator/proto/nanopb_pb2.py
+        # with an in-process protoc inside a bare except (intermittently
+        # "duplicate file name (google/protobuf/descriptor.proto)" on the
+        # runners); the same protoc in its own process gives the same file.
+        if version == "0.4.5":
+            steps.append(BuildStep(
+                "python -m grpc_tools.protoc -I. --python_out=. nanopb.proto",
+                cwd="generator/proto", env={"PYTHONPATH": "..\\..\\gen-deps"}))
         steps += [
             BuildStep(_write("gen/driver.proto", _DRIVER_PROTO)),
             BuildStep(_write("gen/driver.options", _DRIVER_OPTIONS)),
