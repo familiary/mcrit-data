@@ -7,7 +7,7 @@ exact same fetch/build/disassemble/export code path.
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 
 @dataclass
@@ -26,6 +26,12 @@ class Source:
     # Directory inside the archive that holds the source, if it is not the
     # single top level directory the archive unpacks to.
     strip_prefix: Optional[str] = None
+    # Other URLs publishing the same archive, tried in order only when ``url``
+    # does not produce the pinned digest. The pin is what identifies the
+    # source, so whichever URL served it, the bytes are the same; provenance
+    # keeps recording ``url``. zlib.net, for one, intermittently answers
+    # GitHub-hosted runners with a page that is not the tarball.
+    mirrors: Tuple[str, ...] = ()
 
 
 @dataclass

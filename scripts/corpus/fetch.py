@@ -1,6 +1,7 @@
 """Download, verify and unpack unmodified upstream source."""
 
 import hashlib
+import logging
 import os
 import shutil
 import subprocess
@@ -8,6 +9,8 @@ import tarfile
 import zipfile
 
 from . import config
+
+LOGGER = logging.getLogger(__name__)
 
 
 class FetchError(RuntimeError):
@@ -22,12 +25,32 @@ def sha256_file(path):
     return digest.hexdigest()
 
 
-def download(url, expected_sha256):
+def download(url, expected_sha256, mirrors=()):
     """Fetch ``url`` into the download cache and verify it against its pin.
 
     A cached file whose digest no longer matches is re-downloaded once, which
     covers a truncated earlier transfer without masking a genuine mismatch.
+
+    ``mirrors`` are tried in order only if ``url`` cannot produce the pinned
+    digest. The digest is the identity of the archive, so a mirror that
+    matches it served the same bytes; the file is cached under ``url``'s name
+    either way. Only when every URL fails is the error raised, naming each.
     """
+    if not mirrors:
+        return _download_one(url, expected_sha256, cache_key=url)
+    errors = []
+    for candidate in (url,) + tuple(mirrors):
+        try:
+            return _download_one(candidate, expected_sha256, cache_key=url)
+        except (FetchError, subprocess.CalledProcessError) as error:
+            errors.append("%s: %s" % (candidate, error))
+            LOGGER.warning("download from %s failed (%s); trying the next "
+                           "mirror", candidate, error)
+    raise FetchError("no URL produced sha256 %s:\n  %s"
+                     % (expected_sha256, "\n  ".join(errors)))
+
+
+def _download_one(url, expected_sha256, cache_key):
     if not expected_sha256:
         raise FetchError("url sources must pin sha256 (%s); an unpinned "
                          "download records whatever the server happened to "
@@ -38,10 +61,10 @@ def download(url, expected_sha256):
     # one cache entry and the second would silently build the first's source.
     # The URL digest namespaces the cache; the file keeps its own name so
     # recorded provenance stays readable.
-    bucket = hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
+    bucket = hashlib.sha256(cache_key.encode("utf-8")).hexdigest()[:16]
     cache_dir = os.path.join(config.DOWNLOAD_DIR, bucket)
     os.makedirs(cache_dir, exist_ok=True)
-    target = os.path.join(cache_dir, os.path.basename(url.split("?")[0]))
+    target = os.path.join(cache_dir, os.path.basename(cache_key.split("?")[0]))
     for attempt in range(2):
         if not os.path.exists(target):
             # --retry alone only covers timeouts and HTTP 5xx, with a 1-2-4
@@ -75,7 +98,8 @@ def fetch_dependency(source, name):
     """
     if source.git_url:
         return fetch_source(source, name)
-    archive, digest = download(source.url, source.sha256)
+    archive, digest = download(source.url, source.sha256,
+                               source.mirrors)
     return archive, {"url": source.url, "sha256": digest,
                      "archive": os.path.basename(archive)}
 
@@ -175,7 +199,8 @@ def fetch_source(source, name):
     else:
         if not source.url:
             raise FetchError("source needs either url or git_url")
-        archive, digest = download(source.url, source.sha256)
+        archive, digest = download(source.url, source.sha256,
+                               source.mirrors)
         _extract(archive, workspace)
         root = _single_child(workspace)
         provenance = {"url": source.url, "sha256": digest,
