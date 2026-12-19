@@ -140,6 +140,30 @@ _RECOVER_STDAPI = (
     '(ext_server_stdapi.{arch}.dll ext_server_stdapi.{arch}.pdb) '
     'do @copy /y "%f" out-{arch}\\')
 
+# ext_server_kiwi (issue #181): the Meterpreter kiwi extension, which vendors
+# mimikatz as a submodule (fetched by the recursive clone) and wraps it in a
+# Meterpreter command driver. Same source/patch/generator as metsrv, with the
+# KIWI extension turned on and built. Most of the DLL's bodies are vendored
+# mimikatz; it is filed under the Meterpreter family here because it is
+# structurally a Meterpreter extension built from this tree, with that
+# vendoring recorded in the notes (the Hidden/Zydis precedent) - a maintainer
+# may prefer to re-file it under mimikatz (issue #60).
+_CMAKE_KIWI = ('cmake -S workspace -B build-{arch} '
+               '-G "Visual Studio 17 2022" -A {msbuild_platform} '
+               '-DBUILD_ALL=OFF -DBUILD_METSRV=ON -DBUILD_EXT_KIWI=ON '
+               '-DUSE_STATIC_MSVC_RUNTIMES=OFF '
+               '-DCMAKE_C_FLAGS="%s" -DCMAKE_CXX_FLAGS="%s" '
+               '-DCMAKE_SHARED_LINKER_FLAGS="%s" '
+               '-DCMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE=%%CD%%\\out-{arch} '
+               '-DCMAKE_PDB_OUTPUT_DIRECTORY_RELEASE=%%CD%%\\out-{arch}'
+               % (_CFLAGS, _CFLAGS, _LDFLAGS))
+_BUILD_KIWI = ("cmake --build build-{arch} --config Release "
+               "--target ext_server_kiwi")
+_RECOVER_KIWI = (
+    'for /r build-{arch} %f in '
+    '(ext_server_kiwi.{arch}.dll ext_server_kiwi.{arch}.pdb) '
+    'do @copy /y "%f" out-{arch}\\')
+
 
 RECIPES = {
     "Meterpreter_2.0.259_msvc": Recipe(
@@ -259,5 +283,49 @@ RECIPES = {
               "the Windows reference-data workflow; its data is produced on CI "
               "(no MSVC toolchain in the Linux build environment) and imported "
               "by a maintainer.",
+    ),
+    "Meterpreter_kiwi_2.0.259_msvc": Recipe(
+        family="Meterpreter",
+        version="2.0.259",
+        upstream="https://github.com/rapid7/metasploit-payloads",
+        license="BSD-3-clause (Rapid7) over the extension; the vendored "
+                "mimikatz submodule is CC-BY-4.0 (Benjamin Delpy)",
+        source=Source(
+            git_url="https://github.com/rapid7/metasploit-payloads.git",
+            git_ref="02c6032202f307926c2758fdc88827ccabe5afd2"),
+        build=[
+            BuildStep(_PATCH),
+            BuildStep(_CMAKE_KIWI, cwd="c/meterpreter"),
+            BuildStep(_BUILD_KIWI, cwd="c/meterpreter"),
+            BuildStep(_MKDIR, cwd="c/meterpreter", allow_failure=True),
+            BuildStep(_RECOVER_KIWI, cwd="c/meterpreter", allow_failure=True),
+            BuildStep(_LIST, cwd="c/meterpreter", allow_failure=True),
+        ],
+        artifacts=[
+            Artifact(path="c/meterpreter/out-{arch}/ext_server_kiwi.{arch}.dll",
+                     component="ext_server_kiwi.dll",
+                     pdb="c/meterpreter/out-{arch}/ext_server_kiwi.{arch}.pdb"),
+        ],
+        toolchains=["msvc_x64"],
+        requires=["cmake"],
+        build_flags="/MD /O2 /Ob2 (CMake MSVC Release) /Zi, upstream's own "
+                    "/W3 /WX and /O1; /wd4996 and the deprecation defines; "
+                    "/DEBUG /Brepro /OPT:NOREF /OPT:NOICF /INCREMENTAL:NO; "
+                    "-DBUILD_EXT_KIWI=ON --target ext_server_kiwi",
+        notes="The kiwi Meterpreter extension (ext_server_kiwi.dll) - the full "
+              "ext_server_kiwi.dll shape of issue #181 - built from source with "
+              "MSVC v143 beside metsrv. It vendors mimikatz as a git submodule "
+              "(fetched by the recursive clone) and wraps it in a Meterpreter "
+              "command driver, so most of its bodies are mimikatz's; that is "
+              "recorded here rather than filtered, as data/Hidden records its "
+              "vendored Zydis. Filed under the Meterpreter family because it is "
+              "structurally a Meterpreter extension from this tree; a "
+              "maintainer may prefer to re-file it under mimikatz (issue #60). "
+              "Built /MD so the runtime stays in data/MSVC; x64 only. Nothing "
+              "built here is run, configured or packaged. Wired for the Windows "
+              "reference-data workflow; its data is produced on CI (no MSVC "
+              "toolchain in the Linux build environment) and imported by a "
+              "maintainer, and the mimikatz submodule's legacy code on a modern "
+              "SDK may need the same kind of diagnostic flags metsrv documents.",
     ),
 }
