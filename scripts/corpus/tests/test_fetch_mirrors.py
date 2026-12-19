@@ -27,6 +27,10 @@ class DownloadMirrorTest(unittest.TestCase):
             patch = mock.patch.object(config, name, os.path.join(self.tmp, name))
             patch.start()
             self.addCleanup(patch.stop)
+        # One attempt per URL here; NetworkRetryTest covers the retries.
+        patch = mock.patch.object(fetch, "NETWORK_RETRY_DELAYS", ())
+        patch.start()
+        self.addCleanup(patch.stop)
         self.calls = []
 
     def serve(self, bodies):
@@ -93,6 +97,50 @@ class ZlibMirrorPinsTest(unittest.TestCase):
                 if source and source.url and "zlib.net" in source.url and not source.mirrors:
                     missing.append(name)
         self.assertEqual(missing, [])
+
+
+class NetworkRetryTest(unittest.TestCase):
+    """fetch._network repeats a failed transfer, then gives up loudly."""
+
+    def run_with(self, outcomes):
+        calls, sleeps = [], []
+
+        def run(cmd, check=False, **_kwargs):
+            calls.append(cmd)
+            code = outcomes[len(calls) - 1]
+            if code:
+                raise subprocess.CalledProcessError(code, cmd)
+            return subprocess.CompletedProcess(cmd, 0)
+
+        with mock.patch.object(fetch.subprocess, "run", side_effect=run), \
+                mock.patch.object(fetch.time, "sleep", side_effect=sleeps.append), \
+                mock.patch.object(fetch, "NETWORK_RETRY_DELAYS", (5, 7)):
+            try:
+                fetch._network(["git", "fetch", "origin", "v1"])
+            finally:
+                self.calls, self.sleeps = calls, sleeps
+
+    def test_succeeds_first_time_without_waiting(self):
+        self.run_with([0])
+        self.assertEqual(len(self.calls), 1)
+        self.assertEqual(self.sleeps, [])
+
+    def test_retries_after_a_failure(self):
+        self.run_with([128, 0])
+        self.assertEqual(len(self.calls), 2)
+        self.assertEqual(self.sleeps, [5])
+
+    def test_raises_after_the_last_attempt(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.run_with([128, 22, 128])
+        self.assertEqual(len(self.calls), 3)
+        self.assertEqual(self.sleeps, [5, 7])
+
+    def test_git_fetch_and_curl_go_through_it(self):
+        source = open(fetch.__file__).read()
+        self.assertNotIn('subprocess.run(["curl"', source)
+        self.assertIn('_network(["git", "-C", workspace, "fetch"', source)
+        self.assertIn('_network(["git", "-C", workspace, "submodule", "update"', source)
 
 
 if __name__ == "__main__":

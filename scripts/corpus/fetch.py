@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import tarfile
+import time
 import zipfile
 
 from . import config
@@ -15,6 +16,28 @@ LOGGER = logging.getLogger(__name__)
 
 class FetchError(RuntimeError):
     pass
+
+
+# Seconds to wait before each further attempt of a network command. One run
+# fetches a few hundred sources, and an outage of a few minutes at one host
+# (github.com refusing connections until git's fixed 300 s connect timeout,
+# SourceForge answering 503/504 for longer than curl's own retries last) used
+# to fail every recipe it touched. Only the transfer is repeated: what is
+# fetched is still checked against the pin, and nothing else changes.
+NETWORK_RETRY_DELAYS = (60, 180)
+
+
+def _network(cmd):
+    """Run a network command, retrying it after NETWORK_RETRY_DELAYS."""
+    for delay in NETWORK_RETRY_DELAYS + (None,):
+        try:
+            return subprocess.run(cmd, check=True)
+        except subprocess.CalledProcessError as error:
+            if delay is None:
+                raise
+            LOGGER.warning("%s exited with %s; retrying in %d s",
+                           " ".join(cmd[:4]), error.returncode, delay)
+            time.sleep(delay)
 
 
 def sha256_file(path):
@@ -72,10 +95,10 @@ def _download_one(url, expected_sha256, cache_key):
             # SSL handshake error) is never retried and a host that stalls
             # for a minute fails the whole run. --retry-all-errors covers the
             # former, the fixed delay and bounded connect time the latter.
-            subprocess.run(["curl", "-sSL", "--fail",
-                            "--retry", "5", "--retry-all-errors",
-                            "--retry-delay", "10", "--connect-timeout", "30",
-                            "-o", target, url], check=True)
+            _network(["curl", "-sSL", "--fail",
+                      "--retry", "5", "--retry-all-errors",
+                      "--retry-delay", "10", "--connect-timeout", "30",
+                      "-o", target, url])
         digest = sha256_file(target)
         if digest == expected_sha256:
             return target, digest
@@ -180,14 +203,14 @@ def fetch_source(source, name):
         subprocess.run(["git", "init", "-q", workspace], check=True)
         subprocess.run(["git", "-C", workspace, "remote", "add", "origin", source.git_url],
                        check=True)
-        subprocess.run(["git", "-C", workspace, "fetch", "-q", "--depth", "1",
-                        "origin", source.git_ref], check=True)
+        _network(["git", "-C", workspace, "fetch", "-q", "--depth", "1",
+                  "origin", source.git_ref])
         subprocess.run(["git", "-C", workspace, "checkout", "-q", "FETCH_HEAD"], check=True)
         # A submodule that fails to fetch used to be ignored, which produces a
         # build from an incomplete tree - and the artefact then silently lacks
         # whatever the submodule contributed.
-        subprocess.run(["git", "-C", workspace, "submodule", "update", "-q",
-                        "--init", "--recursive", "--depth", "1"], check=True)
+        _network(["git", "-C", workspace, "submodule", "update", "-q",
+                  "--init", "--recursive", "--depth", "1"])
         commit = subprocess.run(["git", "-C", workspace, "rev-parse", "HEAD"],
                                 capture_output=True, text=True, check=True).stdout.strip()
         root = workspace
