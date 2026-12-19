@@ -324,25 +324,35 @@ jobs:
           if (-not $recipes) { throw "there are no recipes to build" }
           Write-Host "building $($recipes.Count) recipe(s): $($recipes -join ', ')"
           New-Item -ItemType Directory -Force -Path build | Out-Null
-          # The MSVC_CRT / MSVC_UCRT / MSVC_TOOLSETS recipes disassemble whole
-          # static runtime libraries, and one interpreter that has done that
-          # keeps the memory:
-          # with them first in a single all-msvc process, the x64 leg later ran
-          # out of it (cl C1060 "out of heap space", MSBuild
-          # OutOfMemoryException) in q3vm, re2, sqlite3, protobuf and wolfSSL,
-          # which build fine without them (with the toolset recipes first, the
-          # rest slowed from about 100 recipes an hour to 11 and hit the job's
-          # time limit). Each group gets its own process, and
-          # the first non-zero exit is the step's.
-          $runtime = @($recipes | Where-Object { $_ -match '^MSVC_(U?CRT|TOOLSETS)_' })
-          $others = @($recipes | Where-Object { $_ -notmatch '^MSVC_(U?CRT|TOOLSETS)_' })
+          # One build_corpus process slows down the longer it runs: on a
+          # 175-recipe x86 leg the same small nanopb DLL that analyses in
+          # seconds early on took 29 minutes after about four hours, and the
+          # job reached its time limit with the last recipes unbuilt. The
+          # MSVC_CRT / MSVC_UCRT / MSVC_TOOLSETS recipes, which disassemble
+          # whole static runtime libraries, make it worse (cl C1060 "out of
+          # heap space" and MSBuild OutOfMemoryException in later recipes),
+          # so they also never share a process with the rest. The recipes
+          # therefore run in batches, each in a fresh process; every process
+          # measures the compiler-runtime baseline again (about 3 minutes),
+          # which is what bounds the batch size from below. The first
+          # non-zero exit is the step's.
+          $runtimePattern = '^MSVC_(U?CRT|TOOLSETS)_'
+          $batchSize = 25
+          $groups = @(
+            , @($recipes | Where-Object { $_ -notmatch $runtimePattern })
+            , @($recipes | Where-Object { $_ -match $runtimePattern })
+          )
           Remove-Item -Force -ErrorAction SilentlyContinue build/build-output.txt
           $code = 0
-          foreach ($group in @(, $others) + @(, $runtime)) {
-            if (-not $group) { continue }
-            python scripts/build_corpus.py build $group 2>&1 |
-              Tee-Object -FilePath build/build-output.txt -Append
-            if ($LASTEXITCODE -ne 0 -and $code -eq 0) { $code = $LASTEXITCODE }
+          foreach ($group in $groups) {
+            for ($i = 0; $i -lt $group.Count; $i += $batchSize) {
+              $last = [Math]::Min($i + $batchSize, $group.Count) - 1
+              $batch = @($group[$i..$last])
+              Write-Host "batch: $($batch -join ', ')"
+              python scripts/build_corpus.py build $batch 2>&1 |
+                Tee-Object -FilePath build/build-output.txt -Append
+              if ($LASTEXITCODE -ne 0 -and $code -eq 0) { $code = $LASTEXITCODE }
+            }
           }
           Add-Content -Path $env:GITHUB_OUTPUT -Value "exit-code=$code"
           if ($code -ne 0) {
