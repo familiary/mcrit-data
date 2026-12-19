@@ -540,6 +540,7 @@ Generated with `scripts/build_corpus.py`; see `data/libbfio/provenance.json` for
 | Name     | Version | Compiler | MCRIT | SMDA |
 |----------|---------|----------|-------|------|
 | libbfio | 20240414 | MinGW-w64 GCC 13 | [x86 PE](data/libbfio/x86/mcrit/libbfio_20240414_mingw13_x86_libbfio.dll.mcrit) / [x64 PE](data/libbfio/x64/mcrit/libbfio_20240414_mingw13_x64_libbfio.dll.mcrit) | [x86 PE](data/libbfio/x86/smda/libbfio_20240414_mingw13_x86_libbfio.dll.7z) / [x64 PE](data/libbfio/x64/smda/libbfio_20240414_mingw13_x64_libbfio.dll.7z) |
+| libbfio | 20240414 | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/libbfio/x86/mcrit/libbfio_20240414_msvc143_x86_libbfio.dll.mcrit) / [x64 PE](data/libbfio/x64/mcrit/libbfio_20240414_msvc143_x64_libbfio.dll.mcrit) | [x86 PE](data/libbfio/x86/smda/libbfio_20240414_msvc143_x86_libbfio.dll.7z) / [x64 PE](data/libbfio/x64/smda/libbfio_20240414_msvc143_x64_libbfio.dll.7z) |
 <!-- /generated -->
 
 ### libwebsockets<a id='libwebsockets'></a>
