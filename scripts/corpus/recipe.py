@@ -77,6 +77,14 @@ class Artifact:
     # without one SMDA can only name exported functions - a VX-API DLL that
     # exports nothing came back with 1 of 4147 functions named.
     pdb: Optional[str] = None
+    # The compiler that produced the artefact, for the filename stem, when it
+    # is not the toolchain this corpus registers. A recipe that drives a
+    # compiler of its own through a build step - cargo, or fpc for the Free
+    # Pascal RTL - still declares a linux/mingw toolchain for the ELF/PE
+    # container and the glue baseline, but the stem must name the real
+    # producer rather than the gcc the toolchain would otherwise supply.
+    # Defaults to the toolchain's short id (or "msvc" for a committed blob).
+    producer: Optional[str] = None
 
 
 @dataclass
@@ -168,7 +176,8 @@ class Recipe:
         # A blob was compiled by whoever committed it upstream. Naming it after
         # the toolchain that merely ran the extraction would be a lie baked
         # into the filename, so those are labelled by their real compiler.
-        producer = "msvc" if artifact.is_blob else toolchain.short_id
+        producer = artifact.producer or (
+            "msvc" if artifact.is_blob else toolchain.short_id)
         # The artefact's own family, which is what the pipeline files it under
         # (data/<artifact.family or recipe.family>/). Naming the stem after the
         # recipe's family instead put an artefact attributed to a vendored
