@@ -75,7 +75,16 @@ RECIPES = {
             git_ref="a0a12bb7d0a4007c002472f2d553954d4b5e1d16",
         ),
         build=[
-            BuildStep(_MSBUILD, cwd="src/Bot"),
+            # The Bot sources reach the Shared headers by bare name
+            # (#include "nzt.h"), through an include path the project set to
+            # the author's absolute C:\Users\...\Shared, which does not exist
+            # on the runner - so a first CI build failed C1083 on nzt.h, crt.h
+            # and config.h. (Bot/shared.c's own ..\Shared\ relative includes
+            # resolved, which is why only the bare-named ones broke.) The CL
+            # environment variable adds src/Shared - a sibling of the src/Bot
+            # project dir this step builds from - to every cl include search,
+            # without disturbing the toolchain's own INCLUDE.
+            BuildStep(_MSBUILD, cwd="src/Bot", env={"CL": "/I..\\Shared"}),
         ],
         artifacts=[
             Artifact(
