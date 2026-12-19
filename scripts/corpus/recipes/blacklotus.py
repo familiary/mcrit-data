@@ -75,16 +75,39 @@ RECIPES = {
             git_ref="a0a12bb7d0a4007c002472f2d553954d4b5e1d16",
         ),
         build=[
-            # The Bot sources reach the Shared headers by bare name
-            # (#include "nzt.h"), through an include path the project set to
-            # the author's absolute C:\Users\...\Shared, which does not exist
-            # on the runner - so a first CI build failed C1083 on nzt.h, crt.h
-            # and config.h. (Bot/shared.c's own ..\Shared\ relative includes
-            # resolved, which is why only the bare-named ones broke.) The CL
-            # environment variable adds src/Shared - a sibling of the src/Bot
-            # project dir this step builds from - to every cl include search,
-            # without disturbing the toolchain's own INCLUDE.
-            BuildStep(_MSBUILD, cwd="src/Bot", env={"CL": "/I..\\Shared"}),
+            # Two environment variables carry what the stale project file and
+            # the incomplete leak do not:
+            #
+            # CL="/I..\\Shared": the Bot sources reach the Shared headers by
+            # bare name (#include "nzt.h") through an include path the project
+            # set to the author's absolute C:\Users\...\Shared, which is not on
+            # the runner - a first CI build failed C1083 on nzt.h, crt.h and
+            # config.h. (Bot/shared.c's own ..\Shared\ relative includes
+            # resolved, which is why only the bare-named ones broke.) This adds
+            # src/Shared - a sibling of the src/Bot project dir this step
+            # builds from - to every cl include search, without disturbing the
+            # toolchain's own INCLUDE.
+            #
+            # LINK="/FORCE:UNRESOLVED ...": nzt.c's BotInitialize calls
+            # BookitInitialize to start the bootkit, but the public leak
+            # declares that symbol and never defines it anywhere in the tree,
+            # so a second CI build linked clean except for LNK2019 on that one
+            # external. Forcing it through leaves the call site unresolved and
+            # every real bot function intact - the image is reference material,
+            # not a runnable bot, the same footing VX-API is built on. No stub
+            # is written, so no byte here is invented. /OPT:NOREF keeps
+            # functions nothing calls (coverage over a minimal binary) and
+            # /OPT:NOICF stops identical bodies folding into one entry;
+            # /Brepro drops the timestamp so two builds of the same source
+            # match.
+            BuildStep(
+                _MSBUILD,
+                cwd="src/Bot",
+                env={
+                    "CL": "/I..\\Shared",
+                    "LINK": "/FORCE:UNRESOLVED /OPT:NOREF /OPT:NOICF /Brepro",
+                },
+            ),
         ],
         artifacts=[
             Artifact(
@@ -95,18 +118,26 @@ RECIPES = {
             ),
         ],
         toolchains=["msvc_x86"],
-        build_flags="Release|Win32, /MT, custom /ENTRY:EntryPoint",
+        build_flags=(
+            "Release|Win32, /MT, custom /ENTRY:EntryPoint, "
+            "link /FORCE:UNRESOLVED /OPT:NOREF /OPT:NOICF /Brepro"
+        ),
         notes=(
             "The user-mode BlackLotus bot (project name NzT) and its C2 "
-            "client, built as a single 32-bit PE from the complete leaked "
-            "source. Carries the CRC32-over-PEB-walk API resolver "
-            "(Shared/api.c) and the PEB BeingDebugged anti-debug check "
-            "(Bot/antidebug.c) that the RevEng.AI Latrodectus-via-BRC4 "
-            "write-up identifies as borrowed into Latrodectus. x86 only "
-            "because the resolver's module walk is 32-bit inline asm with no "
-            "x64 path in the source. The UEFI bootkit half of the same "
-            "project is absent on purpose: it needs a src/global/ header set "
-            "the leak does not ship, and reconstructing it would make the "
+            "client, built as a single 32-bit PE. Carries the "
+            "CRC32-over-PEB-walk API resolver (Shared/api.c) and the PEB "
+            "BeingDebugged anti-debug check (Bot/antidebug.c) that the "
+            "RevEng.AI Latrodectus-via-BRC4 write-up identifies as borrowed "
+            "into Latrodectus. x86 only because the resolver's module walk is "
+            "32-bit inline asm with no x64 path in the source. "
+            "Linked as reference material, not a runnable bot: nzt.c calls "
+            "BookitInitialize to hand off to the bootkit, and the public leak "
+            "declares that symbol but defines it nowhere, so the one external "
+            "is forced (/FORCE:UNRESOLVED) the way VX-API's are. No stub is "
+            "written, so every function in the image is the leak's own code; "
+            "only that one call site is left dangling. The UEFI bootkit half "
+            "is absent on purpose too: it needs a src/global/ header set the "
+            "leak does not ship, and reconstructing either gap would make the "
             "fingerprint a reconstruction rather than the family. Compiled, "
             "never run."
         ),
