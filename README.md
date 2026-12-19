@@ -40,6 +40,7 @@ Libraries
 * [libsodium](#libsodium)
 * [libtomcrypt](#libtomcrypt)
 * [libuv](#libuv)
+* [libbfio](#libbfio)
 * [libwebsockets](#libwebsockets)
 * [libxml2](#libxml2)
 * [lz4](#lz4)
@@ -528,6 +529,18 @@ Generated with `scripts/build_corpus.py`; see `data/libuv/provenance.json` for s
 | libuv | 1.44.2 | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/libuv/x86/mcrit/libuv_1.44.2_msvc143_x86_uv.dll.mcrit) / [x64 PE](data/libuv/x64/mcrit/libuv_1.44.2_msvc143_x64_uv.dll.mcrit) | [x86 PE](data/libuv/x86/smda/libuv_1.44.2_msvc143_x86_uv.dll.7z) / [x64 PE](data/libuv/x64/smda/libuv_1.44.2_msvc143_x64_uv.dll.7z) |
 | libuv | 1.52.1 | MinGW-w64 GCC 13 | [x86 PE](data/libuv/x86/mcrit/libuv_1.52.1_mingw13_x86_libuv.dll.mcrit) / [x64 PE](data/libuv/x64/mcrit/libuv_1.52.1_mingw13_x64_libuv.dll.mcrit) | [x86 PE](data/libuv/x86/smda/libuv_1.52.1_mingw13_x86_libuv.dll.7z) / [x64 PE](data/libuv/x64/smda/libuv_1.52.1_mingw13_x64_libuv.dll.7z) |
 | libuv | 1.52.1 | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/libuv/x86/mcrit/libuv_1.52.1_msvc143_x86_uv.dll.mcrit) / [x64 PE](data/libuv/x64/mcrit/libuv_1.52.1_msvc143_x64_uv.dll.mcrit) | [x86 PE](data/libuv/x86/smda/libuv_1.52.1_msvc143_x86_uv.dll.7z) / [x64 PE](data/libuv/x64/smda/libuv_1.52.1_msvc143_x64_uv.dll.7z) |
+<!-- /generated -->
+
+### libbfio<a id='libbfio'></a>
+
+libbfio is libyal's basic file I/O abstraction, the file layer under libewf, libvmdk, libvhdi and other libyal parsers. The DLL carries the libyal libraries it bundles (libcerror, libcthreads, libcdata, libclocale, libcnotify, libcsplit, libuna, libcfile and libcpath), all attributed to this family.  
+Generated with `scripts/build_corpus.py`; see `data/libbfio/provenance.json` for source digests, compiler and flags.
+
+<!-- generated: libbfio -->
+| Name     | Version | Compiler | MCRIT | SMDA |
+|----------|---------|----------|-------|------|
+| libbfio | 20240414 | MinGW-w64 GCC 13 | [x86 PE](data/libbfio/x86/mcrit/libbfio_20240414_mingw13_x86_libbfio.dll.mcrit) / [x64 PE](data/libbfio/x64/mcrit/libbfio_20240414_mingw13_x64_libbfio.dll.mcrit) | [x86 PE](data/libbfio/x86/smda/libbfio_20240414_mingw13_x86_libbfio.dll.7z) / [x64 PE](data/libbfio/x64/smda/libbfio_20240414_mingw13_x64_libbfio.dll.7z) |
+| libbfio | 20240414 | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/libbfio/x86/mcrit/libbfio_20240414_msvc143_x86_libbfio.dll.mcrit) / [x64 PE](data/libbfio/x64/mcrit/libbfio_20240414_msvc143_x64_libbfio.dll.mcrit) | [x86 PE](data/libbfio/x86/smda/libbfio_20240414_msvc143_x86_libbfio.dll.7z) / [x64 PE](data/libbfio/x64/smda/libbfio_20240414_msvc143_x64_libbfio.dll.7z) |
 <!-- /generated -->
 
 ### libwebsockets<a id='libwebsockets'></a>
