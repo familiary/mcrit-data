@@ -144,6 +144,55 @@ assert struct.unpack_from('<I', data, pe+40)[0] == 0
 """
 
 
+# The full svchost server program (issue #64/#185): svchost.cpp (the server's
+# entry and command dispatch - ServiceMain, DllMain, ServiceHandler, the main
+# loop) plus ClientSocket.cpp and every common/*.cpp manager, including the
+# five that take the compatibility edits above. Same flags, SDK shim and edits
+# as the legacy recipe; this is the complete server rather than the manager
+# subset, so it carries the dispatch svchost.cpp that the manager images omit.
+# Every selected unit must compile: if svchost.cpp needs a legacy edit of its
+# own on a modern SDK, the build fails loudly with the file and error, the
+# same way the five manager units were surfaced, rather than silently dropping
+# the server's entry point.
+_COMPILE_SERVER = r"""
+from pathlib import Path
+import json
+import struct
+import subprocess
+flags = ('/nologo /c /MD /O2 /Zi /GL- /Brepro /W3 '
+         '/D_CRT_SECURE_NO_WARNINGS /D_WIN32_WINNT=0x0601 /DWINVER=0x0601 '
+         '/Zc:strictStrings- /Zc:forScope- /FIcorpus_sdk.h '
+         '/Icorpus-include /I. /IServer/svchost /Icommon').split()
+sources = sorted(str(p) for p in Path('Server/svchost').glob('*.cpp')
+                 if p.name != 'StdAfx.cpp')
+sources += sorted(str(p) for p in Path('Server/svchost/common').glob('*.cpp'))
+assert sources, 'no server source selected'
+objects = []
+failed = []
+for i, name in enumerate(sources):
+    obj = 'corpus_obj/' + str(i) + '.obj'
+    cmd = ['cl'] + flags + ['/Fo'+obj, '/Fdcorpus_compile.pdb', name]
+    print('COMPILE:', subprocess.list2cmdline(cmd), flush=True)
+    r = subprocess.run(cmd, check=False)
+    if r.returncode:
+        failed.append(name)
+    else:
+        objects.append(obj)
+print('FAILED_SOURCE_FILES:'+json.dumps(failed), flush=True)
+assert not failed, 'server source failed: '+repr(failed)
+assert objects, 'no server source compiled'
+cmd = ['link', '/DLL', '/NOENTRY', '/FORCE:UNRESOLVED', '/DEBUG', '/Brepro',
+       '/INCREMENTAL:NO', '/OPT:NOREF', '/OPT:NOICF',
+       '/OUT:corpus-server.dll', '/PDB:corpus-server.pdb'] + objects
+print('LINK:', subprocess.list2cmdline(cmd), flush=True)
+subprocess.run(cmd, check=True)
+data = Path('corpus-server.dll').read_bytes()
+pe = struct.unpack_from('<I', data, 60)[0]
+assert data[pe:pe+4] == b'PE\0\0'
+assert struct.unpack_from('<I', data, pe+40)[0] == 0
+"""
+
+
 RECIPES = {
     'Gh0st_legacy_modules_f434b0d_msvc': Recipe(
         family='Gh0st', version='2008-f434b0d-legacy-analysis',
@@ -172,4 +221,41 @@ RECIPES = {
               'precompiled zlib. References to omitted code remain unresolved. '
               'This non-operational analysis image is never executed. '
               'All five selected translation units must compile.'),
+    'Gh0st_server_f434b0d_msvc': Recipe(
+        family='Gh0st', version='2008-f434b0d-server',
+        upstream='https://github.com/sincoder/gh0st',
+        license='No licence file in the selected mirror (leaked 2008 tree); '
+                'built as a fingerprint image by maintainer decision',
+        source=Source(git_url='https://github.com/sincoder/gh0st.git',
+                      git_ref='f434b0df9d08540c8d81d82892def50198aa8849'),
+        build=[BuildStep(_python(_PREPARE)),
+               BuildStep(_python(_COMPILE_SERVER), cwd='corpus-analysis')],
+        artifacts=[Artifact(path='corpus-analysis/corpus-server.dll',
+                            component='server-program',
+                            pdb='corpus-analysis/corpus-server.pdb')],
+        toolchains=['msvc_x86'], requires=['cl', 'link', 'python'],
+        build_flags='/MD /O2 /Zi /GL- /Brepro; WINVER/_WIN32_WINNT=0x0601; '
+                    '/Zc:strictStrings- /Zc:forScope-; forced modern SDK '
+                    'header; the four legacy compiler-compatibility edits; '
+                    'svchost.cpp + ClientSocket.cpp + every common/*.cpp; '
+                    '/DLL /NOENTRY /FORCE:UNRESOLVED /DEBUG /Brepro '
+                    '/INCREMENTAL:NO /OPT:NOREF /OPT:NOICF',
+        notes='The full Gh0st server (svchost) program as a fingerprint '
+              'image: svchost.cpp (the server entry and command dispatch - '
+              'ServiceMain, DllMain, ServiceHandler and the main loop) plus '
+              'ClientSocket.cpp and every common/*.cpp manager, so it carries '
+              'the dispatch the manager images omit. Win32-only, as the '
+              'project declares; no x64 build is claimed. The same four '
+              'documented compatibility edits and forced modern SDK header as '
+              'the legacy-modules image are applied; algorithms and '
+              'initialization are unchanged. Analysis container '
+              '(/NOENTRY /FORCE:UNRESOLVED): entry RVA is asserted zero, '
+              'nothing is run, installed or configured, and references to the '
+              'driver, installer and precompiled zlib remain unresolved. In '
+              'scope and licence (leaked 2008 tree, no licence file) by '
+              'maintainer decision. Wired for the Windows reference-data '
+              'workflow - its data is produced on CI, there being no MSVC '
+              'toolchain in the Linux build environment, and imported by a '
+              'maintainer; svchost.cpp may need a legacy edit of its own on a '
+              'modern SDK, which the strict per-file compile will surface.'),
 }

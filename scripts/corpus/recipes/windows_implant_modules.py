@@ -216,4 +216,37 @@ RECIPES = {
               'SQLite amalgamation, drivers and Meterpreter wrapper are '
               'excluded. No entry point; references to excluded code remain '
               'unresolved. This analysis image is not mimikatz.exe or kiwi.'),
+    'mimikatz_dispatcher_45c42c7_msvc': Recipe(
+        family='mimikatz', version='2.2.0-45c42c7-dispatcher',
+        upstream='https://github.com/rapid7/mimikatz', license='CC-BY-4.0',
+        source=Source(git_url='https://github.com/rapid7/mimikatz.git',
+                      git_ref='45c42c710fc3a9d7acdcd1f7acf966cc4ce07a49'),
+        # The mimikatz.exe shape (issue #60/#181): every mimikatz.vcxproj
+        # ClCompile source except the SQLite amalgamation (a separate family),
+        # i.e. the kuhl_m_/kull_m_ modules PLUS the mimikatz.c command
+        # dispatcher - the piece the modules-only image above leaves out. The
+        # dispatcher alone is eight functions, on the floor; building it with
+        # the modules it dispatches to keeps the image well above the floor
+        # and gives the mimikatz.exe PE shape beside the modules DLL.
+        build=_analysis_steps(
+            "[Path('mimikatz')/e.attrib['Include'].replace(chr(92),'/') "
+            "for e in __import__('xml.etree.ElementTree',fromlist=['ElementTree'])"
+            ".parse('mimikatz/mimikatz.vcxproj').iter() "
+            "if e.tag.endswith('ClCompile') and 'Include' in e.attrib "
+            "and Path(e.attrib['Include'].replace(chr(92),'/')).name != 'sqlite3.c']",
+            '/Iinc /Imimikatz /Imodules', '/DUNICODE /D_UNICODE',
+            path_names=True),
+        artifacts=[Artifact(path='corpus.dll', component='dispatcher-modules',
+                            pdb='corpus.pdb')],
+        toolchains=['msvc_x86', 'msvc_x64'], requires=['cl', 'link', 'python'],
+        build_flags=_FLAGS + ' /DUNICODE /D_UNICODE; ' + _LINK,
+        notes='The mimikatz.exe shape: the kuhl_m_/kull_m_ modules plus the '
+              'mimikatz.c command dispatcher, which the modules-only image '
+              'excludes. The SQLite amalgamation is a separate family and is '
+              'left out; drivers and the Meterpreter wrapper are not included. '
+              'Analysis container (/NOENTRY /FORCE:UNRESOLVED), not a run '
+              'mimikatz.exe; references to excluded code remain unresolved. '
+              'Wired for the Windows reference-data workflow - its data is '
+              'produced on CI, there being no MSVC toolchain in the Linux '
+              'build environment, and imported by a maintainer.'),
 }
