@@ -1,15 +1,17 @@
 """f0rb1dd3n/Reptile (mcrit-data issue #54) - the userland half, ELF x86/x64.
 
 Reptile is an LKM rootkit with a userland toolkit beside it. Mandiant's
-reporting puts it on UNC3886's FortiManager intrusions. Two halves, and only
-one of them is here:
+reporting puts it on UNC3886's FortiManager intrusions. Two halves, and both
+are now built:
 
-* `kernel/` is **not built**. It is a `.ko`, and `scripts/corpus/README.md`
-  records in full why a relocatable kernel object cannot be turned into
-  correct reference data by this pipeline: no program headers, every section
-  at address 0, so SMDA has no layout and either finds nothing or attaches
-  names to the wrong bodies. That is an SMDA limitation, not a property of
-  this project, and it holds whatever is decided about kernel versions.
+* `kernel/` is built by the `Reptile_kernel_2026-08-17` recipe below in this
+  same file, as `reptile_module.ko` against linux-4.19.325. It is a `.ko`
+  (`ET_REL`: no program headers, every section at address 0), which the
+  corpus's pinned SMDA 4.8.0 could not lay out - it found nothing or named
+  the wrong bodies, which is why this used to be recorded as not buildable.
+  SMDA 7.0.0 relocates each section off address 0 and resolves it; the module
+  is run under that separate pin. See that recipe's notes and
+  `scripts/corpus/README.md`.
 * `userland/` is this recipe. Four binaries: `shell` and `cmd`, which
   upstream's own Makefile comments describe as the ones that "stay in the
   victim machine", and `listener` and `packet`, which stay on the attacker's.
@@ -118,6 +120,38 @@ _LISTENER = ('{cc} {archflag} %s %s client/listener.c -o out/listener -lreadline
 _PACKET = '{cc} {archflag} %s client/packet.c -o out/packet' % _C
 
 
+# --- Kernel half (issue #175) -----------------------------------------------
+# Upstream's "Tested on" list tops out at Debian 10's 4.19, and the source
+# uses TIF_SYSCALL_AUDIT (kernel/main.c:47), which was removed from x86 in the
+# 5.19 entry rework - so Reptile's module does not compile against
+# Diamorphine's 5.19.17 pin. linux-4.19.325 is the final 4.19 LTS, inside
+# upstream's own tested range, has TIF_SYSCALL_AUDIT, and builds the module
+# unmodified with the corpus GCC. Fetched as source and pinned by sha256; the
+# .ko is read with SMDA 7.0.0, the same separate pin Diamorphine documents.
+_K_URL = "https://cdn.kernel.org/pub/linux/kernel/v4.x/linux-4.19.325.tar.xz"
+_K_SHA = "607bed7de5cda31a443df4c8a78dbe5e8a9ad31afde2a4d28fe99ab4730e8de1"
+# linux_x64 -> ARCH=x86_64, linux_x86 -> ARCH=i386, one tree per toolchain run.
+_K_ARCH = "$([ {bitness} = 64 ] && echo x86_64 || echo i386)"
+_K_UNPACK = ("rm -rf ktree && mkdir ktree && "
+             "tar xf {kernel} -C ktree --strip-components=1")
+_K_CONFIG = "make -C ktree ARCH=%s defconfig" % _K_ARCH
+_K_PREPARE = 'make -C ktree ARCH=%s -j"$(nproc)" modules_prepare' % _K_ARCH
+# Reptile's feature config (configs/defconfig unchanged) plus the same pinned
+# AUTH/HTUA the userland half uses, written where kernel/Kbuild reads it
+# ($(src)/../.config). scripts/random.sh is bypassed for the same reason the
+# userland recipe pins these: the knock values compile in as immediates, so
+# upstream's /dev/urandom step makes the build unreproducible.
+_K_RCONFIG = ("cp configs/defconfig .config && "
+              "printf '\\nAUTH=%s\\nHTUA=%s\\n' >> .config && "
+              "mkdir -p output && touch output/Makefile" % (_AUTH, _HTUA))
+# Build only reptile_module.ko (the main module, which #includes khook's
+# engine.c). The kmatryoshka wrapper reptile.ko and the loader built from
+# kernel/loader/loader.c are deliberately not collected - see the kernel
+# recipe's notes for their measured, below-floor counts.
+_K_BUILD = ('make -C ktree M="$PWD/output" src="$PWD/kernel" '
+            'ARCH=%s CC=gcc modules' % _K_ARCH)
+
+
 RECIPES = {
     "Reptile_2026-08-17": Recipe(
         family="Reptile",
@@ -164,11 +198,12 @@ RECIPES = {
                     "they are compiled in as immediates, so upstream's own "
                     "build is not reproducible; -DNAME=\"reptile\" is "
                     "configs/defconfig's HIDE value unchanged",
-        notes="The userland half only. kernel/ is a .ko and is not built: a "
-              "relocatable kernel object has no program headers and every "
-              "section at address 0, so SMDA has no layout to work from and "
-              "either finds nothing or attaches names to the wrong bodies - "
-              "see the not-built table, where this is recorded in full. The "
+        notes="The userland half. The kernel half is built separately by the "
+              "Reptile_kernel_2026-08-17 recipe (reptile_module.ko against "
+              "linux-4.19.325, read with SMDA 7.0.0): a .ko is ET_REL with no "
+              "program headers and every section at address 0, which SMDA "
+              "4.8.0 could not lay out, but SMDA 7.0.0 relocates each section "
+              "off address 0 and resolves it. The "
               "four binaries here are ordinary dynamically linked PIE "
               "executables; upstream's Makefile comments describe shell and "
               "cmd as the pair that stays on the victim machine and "
@@ -192,5 +227,69 @@ RECIPES = {
               "families - real code sharing rather than misattribution, "
               "measured and recorded rather than filtered, as with "
               "data/Hidden and Zydis.",
+    ),
+    "Reptile_kernel_2026-08-17": Recipe(
+        family="Reptile",
+        version="2026-08-17",
+        upstream="https://github.com/f0rb1dd3n/Reptile",
+        license="none stated: the tree ships DISCLAIMER.md and no LICENSE "
+                "file. The kernel half vendors a khook hooking engine under "
+                "kernel/khook (MIT by its own headers) which is #included "
+                "into the module and is therefore in this artefact by "
+                "construction",
+        source=Source(git_url="https://github.com/f0rb1dd3n/Reptile.git",
+                      git_ref="30651814619cb56d67ca6681cb937278b15b11ea"),
+        extra_sources={
+            "kernel": Source(url=_K_URL, sha256=_K_SHA),
+        },
+        build=[
+            BuildStep(_K_UNPACK),
+            BuildStep(_K_CONFIG),
+            BuildStep(_K_PREPARE),
+            BuildStep(_K_RCONFIG),
+            BuildStep(_K_BUILD),
+        ],
+        artifacts=[
+            Artifact(path="output/reptile_module.ko"),
+        ],
+        toolchains=["linux_x86", "linux_x64"],
+        requires=["make", "gcc", "flex", "bison", "bc", "tar"],
+        # A kernel module links no userland C runtime: nothing to subtract.
+        drop_crt_glue=False,
+        build_flags="upstream kernel/Kbuild against linux-4.19.325 built from "
+                    "source (KDIR=the pinned tree, M=output, src=kernel), "
+                    "ARCH=x86_64 for x64 and ARCH=i386 for x86, CC=gcc forced "
+                    "on the make line; feature config from configs/defconfig "
+                    "unchanged with AUTH/HTUA pinned to %s/%s; khook's "
+                    "engine.c is #included by kernel/main.c and compiled in; "
+                    "kernel ARCH defconfig, modules_prepare, then an "
+                    "out-of-tree module build" % (_AUTH, _HTUA),
+        notes="The kernel half: reptile_module.ko, the main LKM with the "
+              "khook engine (#included by main.c) and every feature from "
+              "configs/defconfig (backdoor, proc/dir/conn hiding, file "
+              "tampering, auto-hide, give-root). 50 functions on x64 and 48 "
+              "on x86, all carrying their ELF symbol (100% named), checked "
+              "against readelf -sW; well above the eight-function floor. "
+              "Built as a non-operational fingerprint image: compiled and "
+              "disassembled for its function hashes, never signed, installed "
+              "or loaded (this host's kernel is not 4.19). Pinned to "
+              "linux-4.19.325 because the source uses TIF_SYSCALL_AUDIT, "
+              "removed from x86 in 5.19, so it does not compile against "
+              "Diamorphine's 5.19.17 pin; 4.19 is the newest kernel in "
+              "upstream's own tested list. Run under the separate smda==7.0.0 "
+              "pin the .ko families use; the rest of the corpus stays on "
+              "smda==4.8.0 and the recorded smda_version tells them apart. "
+              "AUTH/HTUA are pinned to the same synthetic values as the "
+              "userland half (ASCII Rept/ile!) because scripts/random.sh "
+              "derives them from /dev/urandom and they compile in as "
+              "immediates. The kmatryoshka wrapper (kernel/kmatryoshka, built "
+              "as reptile.ko: 2 functions, ksym_lookup_cb and init_module) "
+              "and the userland loader (kernel/loader/loader.c: 3 of its own "
+              "functions, custom_rol32/do_encode/main, the rest C runtime "
+              "glue and .plt stubs) both fall below the eight-function floor "
+              "and are not collected - the same call made for cmd in the "
+              "userland half. Both were built and measured to confirm the "
+              "full chain works; the rootkit's code and khook all live in "
+              "reptile_module.ko, which the kmatryoshka merely packages.",
     ),
 }

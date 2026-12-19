@@ -138,6 +138,23 @@ def _resolve(index, family, slug, entry):
         narrowed = [(name, recipe) for name, recipe in candidates
                     if wanted in {canonical_alias(t)
                                   for t in recipe.toolchains}]
+        # The toolchain separates an MSVC recipe from its MinGW twin, which is
+        # the common case. It cannot separate two recipes that target the same
+        # toolchain - Reptile's userland half (shell/listener/packet) and its
+        # kernel half (reptile_module.ko) are both linux_x86/x64 at one
+        # version - so when toolchain leaves more than one, the component the
+        # entry records is the next discriminator: each half's artefacts carry
+        # a component the other half's recipe does not define. This only ever
+        # narrows further, and never fires for the MSVC/MinGW case, which the
+        # toolchain step has already resolved to one.
+        if len(narrowed) != 1:
+            pool = narrowed or candidates
+            component = entry.get("component", "")
+            by_component = [(name, recipe) for name, recipe in pool
+                            if any(a.component == component
+                                   for a in recipe.artifacts)]
+            if len(by_component) == 1:
+                narrowed = by_component
         if len(narrowed) == 1:
             candidates = narrowed
         else:
