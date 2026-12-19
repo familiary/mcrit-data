@@ -966,6 +966,10 @@ The project carries no licence of any kind - no LICENSE or COPYING file and no c
 Generated with `scripts/build_corpus.py`; see `data/Hidden/provenance.json` for source digests, compiler and flags.
 
 <!-- generated: Hidden -->
+| Name     | Version | Compiler | MCRIT | SMDA |
+|----------|---------|----------|-------|------|
+| Hidden | 2022-07-14 | MSVC 19.44 (Visual Studio 2022, v143) | [x64 PE](data/Hidden/x64/mcrit/Hidden_2022-07-14_msvc143_x64_Hidden.sys.mcrit) | [x64 PE](data/Hidden/x64/smda/Hidden_2022-07-14_msvc143_x64_Hidden.sys.7z) |
+| Hidden | 2022-07-14 | MSVC 19.44 (Visual Studio 2022, v143) | [x64 PE](data/Hidden/x64/mcrit/Hidden_2022-07-14_msvc143_x64_HiddenCLI.exe.mcrit) | [x64 PE](data/Hidden/x64/smda/Hidden_2022-07-14_msvc143_x64_HiddenCLI.exe.7z) |
 <!-- /generated -->
 
 ### Meterpreter<a id='meterpreter'></a>
@@ -1008,8 +1012,8 @@ Generated with `scripts/build_corpus.py`; see `data/Meterpreter/provenance.json`
 
 ### AdaptixC2<a id='adaptixc2'></a>
 
-The loader shellcode from Adaptix-Framework/AdaptixC2, the post-exploitation framework whose beacon agent is tracked as an emerging commodity implant. 1023 bytes on each architecture, 7 functions each.  
-**This is the stub, not the beacon.** `pl_main.go` prepends `files/stub.{x86,x64}.bin` to every beacon DLL its teamserver builds, so it is the first code to run on a target and worth matching on its own. The beacon agent itself is not here and cannot be: all 178 lines of `src_beacon/Makefile` compile with `-c` and there is no link rule, the link happens in the Go teamserver and needs a generated operator payload configuration (`-DPROFILE='"<serialised agent profile>"'`, which `files/config.tpl` gives no fallback for), and upstream's own link line is `-Os -s -Wl,-s,--gc-sections`, which strips the symbol table. Generating a configured payload is outside what this repository does.  
+Adaptix-Framework/AdaptixC2, a post-exploitation framework whose beacon agent is tracked as an emerging commodity implant. Two things are built: the **beacon agent** (HTTP transport, as an EXE and the `-shared` DLL behind the shellcode delivery form, x86/x64) as a non-operational fingerprint image, and the **loader stub** upstream commits (1023 bytes each, 7 functions), taken as blobs.  
+**The beacon is built non-operationally.** It was recorded as not buildable for three reasons, all resolved here without touching upstream's source: `src_beacon/Makefile` compiles every unit with `-c` and has no link rule; the link happens in the Go teamserver (`pl_main.go`) and needs a generated operator payload configuration; and upstream's own link line is `-Os -s -Wl,-s,--gc-sections`, which strips the symbol table. The link rule is reproduced from `pl_main.go` exactly - `make` builds the objects, then MinGW g++ links `ConnectorHTTP` + the `ObjectFiles` set + `main` (EXE) or `main_shellcode` (`-shared` DLL); the configuration is supplied **empty** (`-DPROFILE='""' -DPROFILE_SIZE=0`, so no servers, URIs or keys - `getProfile()` returns an empty string); and the `-s`/`-Wl,-s` are dropped so the COFF symbol table survives. Nothing is executed, configured with a C2 address, or signed. Measured, before the compiler-runtime filter: EXE 442/406 named x64 and 409/407 x86, shellcode DLL 426/391 x64 and 395/393 x86 - almost entirely AdaptixC2's own code, including its own minimal `crt`/`std`/`utils`; the EXE and shellcode DLL share most bodies, differing only in the `main` entry wrapper. `pl_main.go` prepends `files/stub.{x86,x64}.bin` to every beacon DLL its teamserver builds, so the stub is the first code to run on a target and is matched on its own too.  
 Taken as committed, not rebuilt, so the producer is read off the code rather than claimed: the stems say `mingw` with no version, because the compiler family is known and the release is not. Both blobs pad with GCC's nops and not MSVC's - x64 carries `66 2e 0f 1f 84 00`, x86 carries `66 90`, and neither contains a single `cc cc cc cc` run - and `src_beacon/Makefile` compiles everything in the tree with `x86_64-w64-mingw32-g++` / `i686-w64-mingw32-g++`.  
 Raw position-independent code has no symbol table, so these are unnamed by nature and `min_named_ratio` is 0. Seven functions is below the eight-function floor and is the measured count rather than a short build: both blobs are complete at their committed size and both clear the 100-instruction blob floor, at 356 instructions on x86 and 314 on x64.  
 Nothing is executed and no payload is configured.
@@ -1020,6 +1024,8 @@ Generated with `scripts/build_corpus.py`; see `data/AdaptixC2/provenance.json` f
 | Name     | Version | Compiler | MCRIT | SMDA |
 |----------|---------|----------|-------|------|
 | AdaptixC2 | 2026-03-04 | MinGW-w64 GCC (as committed upstream) | [x86 code](data/AdaptixC2/x86/mcrit/AdaptixC2_2026-03-04_mingw_x86_stub_x86.mcrit) / [x64 code](data/AdaptixC2/x64/mcrit/AdaptixC2_2026-03-04_mingw_x64_stub_x64.mcrit) | [x86 code](data/AdaptixC2/x86/smda/AdaptixC2_2026-03-04_mingw_x86_stub_x86.7z) / [x64 code](data/AdaptixC2/x64/smda/AdaptixC2_2026-03-04_mingw_x64_stub_x64.7z) |
+| AdaptixC2 | 2026-03-04 | MinGW-w64 GCC 13 | [x86 PE](data/AdaptixC2/x86/mcrit/AdaptixC2_2026-03-04_mingw13_x86_beacon_http_exe_x86.mcrit) / [x64 PE](data/AdaptixC2/x64/mcrit/AdaptixC2_2026-03-04_mingw13_x64_beacon_http_exe_x64.mcrit) | [x86 PE](data/AdaptixC2/x86/smda/AdaptixC2_2026-03-04_mingw13_x86_beacon_http_exe_x86.7z) / [x64 PE](data/AdaptixC2/x64/smda/AdaptixC2_2026-03-04_mingw13_x64_beacon_http_exe_x64.7z) |
+| AdaptixC2 | 2026-03-04 | MinGW-w64 GCC 13 | [x86 PE](data/AdaptixC2/x86/mcrit/AdaptixC2_2026-03-04_mingw13_x86_beacon_http_sc_x86.mcrit) / [x64 PE](data/AdaptixC2/x64/mcrit/AdaptixC2_2026-03-04_mingw13_x64_beacon_http_sc_x64.mcrit) | [x86 PE](data/AdaptixC2/x86/smda/AdaptixC2_2026-03-04_mingw13_x86_beacon_http_sc_x86.7z) / [x64 PE](data/AdaptixC2/x64/smda/AdaptixC2_2026-03-04_mingw13_x64_beacon_http_sc_x64.7z) |
 <!-- /generated -->
 
 ## String obfuscation
