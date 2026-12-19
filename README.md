@@ -96,6 +96,7 @@ Offensive tooling
 * [VX-API](#vx-api)
 * [BlackBone](#blackbone)
 * [BlackBoneDrv](#blackbonedrv)
+* [BlackLotus](#blacklotus)
 * [SysWhispers](#syswhispers)
 * [Hidden](#hidden)
 
@@ -1562,6 +1563,16 @@ Generated with `scripts/build_corpus.py`; see `data/Hidden/provenance.json` for 
 | Hidden | 2022-07-14 | MSVC 19.44 (Visual Studio 2022, v143) | [x64 PE](data/Hidden/x64/mcrit/Hidden_2022-07-14_msvc143_x64_Hidden.sys.mcrit) | [x64 PE](data/Hidden/x64/smda/Hidden_2022-07-14_msvc143_x64_Hidden.sys.7z) |
 | Hidden | 2022-07-14 | MSVC 19.44 (Visual Studio 2022, v143) | [x64 PE](data/Hidden/x64/mcrit/Hidden_2022-07-14_msvc143_x64_HiddenCLI.exe.mcrit) | [x64 PE](data/Hidden/x64/smda/Hidden_2022-07-14_msvc143_x64_HiddenCLI.exe.7z) |
 <!-- /generated -->
+
+### BlackLotus<a id='blacklotus'></a>
+
+The user-mode half of the leaked BlackLotus project (github.com/ldpreload/BlackLotus) - the bot it calls NzT and its C2 client, built as one 32-bit PE. It earns its place here because of a RevEng.AI write-up on a Latrodectus-via-BRC4 chain that points at this code as where Latrodectus borrowed its API-resolution routine and its PEB `IsDebugged` anti-debug check from; both are in the source (`Shared/api.c` resolves modules and functions by CRC32 over a PEB walk, `Bot/antidebug.c` reads `PEB->BeingDebugged`), so the bot as reference material lets a matcher confirm that overlap instead of eyeballing a similarity picture.
+
+It is x86 only, and that is the source's call, not ours: the resolver's module walk is a 32-bit inline-asm PEB walk (`FS:[0x18]`, Heaven's Gate) with no x64 or MASM path, and MSVC only takes inline asm for x86. `Bot/shared.c` is a unity file that pulls the `Shared/*.c` it needs in by relative include, and the bot ships its own `crt.c` and a custom entry point, so despite `/MT` it does not drag the MSVC runtime in and does not land in `data/MSVC`. One loose end: `nzt.c` calls `BookitInitialize` to hand off to the bootkit, and the leak declares that symbol but defines it nowhere, so the single external is forced through (`/FORCE:UNRESOLVED`) the way VX-API's are - the image is reference material rather than a runnable bot, with every function still the leak's own code and only that one call left dangling (no stub is written).
+
+The UEFI bootkit half of the same project is deliberately not here. Every bootkit source includes a `src/global/` directory of shared macro, hash and PE headers that the leak simply does not contain, so it cannot be compiled without writing those headers from scratch - and a build off reconstructed headers would be a fingerprint of the reconstruction, not of BlackLotus, which defeats the point. The bot needs none of them.
+
+Built on the windows-2022 runner by `.github/workflows/windows-reference-data.yml`; the artifact is uploaded for a maintainer to review and import, so the data table here fills in once that lands.
 
 ## String obfuscation
 
