@@ -118,6 +118,28 @@ _MKDIR = "mkdir out-{arch}"
 _RECOVER = ('for /r build-{arch} %f in (metsrv.{arch}.dll metsrv.{arch}.pdb) '
             'do @copy /y "%f" out-{arch}\\')
 
+# ext_server_stdapi (issue #201's sibling, issue #152): the same source, the
+# same patch and the same Visual Studio generator as metsrv, with the STDAPI
+# extension turned on and built instead. BUILD_METSRV stays ON so the
+# extension configures against it; only ext_server_stdapi is built and
+# collected. The output name is ext_server_stdapi.<arch>.dll, set by
+# workspace/ext_server_stdapi/CMakeLists.txt's OUTPUT_NAME.
+_CMAKE_STDAPI = ('cmake -S workspace -B build-{arch} '
+                 '-G "Visual Studio 17 2022" -A {msbuild_platform} '
+                 '-DBUILD_ALL=OFF -DBUILD_METSRV=ON -DBUILD_EXT_STDAPI=ON '
+                 '-DUSE_STATIC_MSVC_RUNTIMES=OFF '
+                 '-DCMAKE_C_FLAGS="%s" -DCMAKE_CXX_FLAGS="%s" '
+                 '-DCMAKE_SHARED_LINKER_FLAGS="%s" '
+                 '-DCMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE=%%CD%%\\out-{arch} '
+                 '-DCMAKE_PDB_OUTPUT_DIRECTORY_RELEASE=%%CD%%\\out-{arch}'
+                 % (_CFLAGS, _CFLAGS, _LDFLAGS))
+_BUILD_STDAPI = ("cmake --build build-{arch} --config Release "
+                 "--target ext_server_stdapi")
+_RECOVER_STDAPI = (
+    'for /r build-{arch} %f in '
+    '(ext_server_stdapi.{arch}.dll ext_server_stdapi.{arch}.pdb) '
+    'do @copy /y "%f" out-{arch}\\')
+
 
 RECIPES = {
     "Meterpreter_2.0.259_msvc": Recipe(
@@ -191,5 +213,51 @@ RECIPES = {
               "Only metsrv is built; the kiwi extension stays off, mimikatz "
               "being issue #60. Nothing built here is run, configured or "
               "packaged into a payload.",
+    ),
+    "Meterpreter_stdapi_2.0.259_msvc": Recipe(
+        family="Meterpreter",
+        version="2.0.259",
+        upstream="https://github.com/rapid7/metasploit-payloads",
+        license="BSD-3-clause, Copyright 2006-2025 Rapid7, Inc.",
+        source=Source(
+            git_url="https://github.com/rapid7/metasploit-payloads.git",
+            git_ref="02c6032202f307926c2758fdc88827ccabe5afd2"),
+        build=[
+            BuildStep(_PATCH),
+            BuildStep(_CMAKE_STDAPI, cwd="c/meterpreter"),
+            BuildStep(_BUILD_STDAPI, cwd="c/meterpreter"),
+            BuildStep(_MKDIR, cwd="c/meterpreter", allow_failure=True),
+            BuildStep(_RECOVER_STDAPI, cwd="c/meterpreter", allow_failure=True),
+            BuildStep(_LIST, cwd="c/meterpreter", allow_failure=True),
+        ],
+        artifacts=[
+            Artifact(path="c/meterpreter/out-{arch}/ext_server_stdapi.{arch}.dll",
+                     component="ext_server_stdapi.dll",
+                     pdb="c/meterpreter/out-{arch}/ext_server_stdapi.{arch}.pdb"),
+        ],
+        # x64 only, matching the metsrv MSVC leg: x86 is held pending the same
+        # validate --deep leakage review that recipe documents (vendored code
+        # colliding under the family name only in the 32-bit ABI). The stdapi
+        # extension vendors more than metsrv, so its x86 leg is deferred rather
+        # than claimed unmeasured.
+        toolchains=["msvc_x64"],
+        requires=["cmake"],
+        build_flags="/MD /O2 /Ob2 (CMake MSVC Release) /Zi, upstream's own "
+                    "/W3 /WX and /O1 from workspace/CMakeLists.txt, with "
+                    "/wd4996 and the two deprecation defines; /DEBUG /Brepro "
+                    "/OPT:NOREF /OPT:NOICF /INCREMENTAL:NO at link; "
+                    "-DBUILD_EXT_STDAPI=ON --target ext_server_stdapi",
+        notes="The stdapi Meterpreter extension (ext_server_stdapi.dll), built "
+              "from source with MSVC v143 beside the metsrv recipe - the same "
+              "commit, patch and Visual Studio generator, with the STDAPI "
+              "extension turned on. Built /MD so the MSVC C runtime is "
+              "imported and stays attributed to data/MSVC. v143, not the "
+              "v141_xp/v120_xp that upstream pins and Rapid7 distributes. "
+              "x64 only; the x86 leg is deferred pending the leakage review "
+              "the metsrv recipe documents. Nothing built here is run, "
+              "configured or packaged into a payload. This recipe is wired for "
+              "the Windows reference-data workflow; its data is produced on CI "
+              "(no MSVC toolchain in the Linux build environment) and imported "
+              "by a maintainer.",
     ),
 }

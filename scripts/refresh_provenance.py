@@ -138,6 +138,22 @@ def _resolve(index, family, slug, entry):
         narrowed = [(name, recipe) for name, recipe in candidates
                     if wanted in {canonical_alias(t)
                                   for t in recipe.toolchains}]
+        # The toolchain separates an MSVC recipe from its MinGW twin, the
+        # common case. It cannot separate two recipes that target the same
+        # toolchain at one version - metsrv and ext_server_stdapi are both
+        # Meterpreter 2.0.259 built with msvc_x64 - so when toolchain leaves
+        # more than one, the component the entry records is the next
+        # discriminator: each recipe's artefacts carry a component the others
+        # do not define. This only ever narrows further, and never fires for
+        # the MSVC/MinGW case the toolchain step has already resolved to one.
+        if len(narrowed) != 1:
+            pool = narrowed or candidates
+            component = entry.get("component", "")
+            by_component = [(name, recipe) for name, recipe in pool
+                            if any(a.component == component
+                                   for a in recipe.artifacts)]
+            if len(by_component) == 1:
+                narrowed = by_component
         if len(narrowed) == 1:
             candidates = narrowed
         else:
