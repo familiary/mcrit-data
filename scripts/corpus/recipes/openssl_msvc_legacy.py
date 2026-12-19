@@ -1,6 +1,6 @@
 """OpenSSL 1.0.x built with MSVC, and the 3.x releases of the MSVC leg.
 
-Targeted by backlog issue #32 (the 1.0.x branch). openssl_msvc.py covers
+Targeted by backlog issue #153 (the 1.0.x branch). openssl_msvc.py covers
 1.1.1w only; this adds 1.0.2u, and 3.0.15 and 3.5.8 so that the MSVC axis
 spans the same releases as the MinGW one.
 

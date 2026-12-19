@@ -79,7 +79,7 @@ MSVC v10 against MSVC v20: 79 / 59 shared of 153 / 145 (x86 / x64), against
 69 / 57 of 137 / 125 for MinGW, so the two tags differ by about as much under
 either compiler and both are worth keeping.
 
-The copy c-toxcore vendors (backlog #47) is built too: recipe
+The copy c-toxcore vendors (backlog #168) is built too: recipe
 ``cmp_toktok_52bfcfa_msvc`` (version ``toktok-52bfcfa``), TokTok/cmp at
 52bfcfa17d2eb4322da2037ad625f5575129cece with /DCMP_NO_FLOAT=1 and otherwise
 the steps above (pin and derivation in cmp.py on the MinGW branch). Counted

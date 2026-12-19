@@ -104,7 +104,7 @@ RECIPES = {
 }
 
 
-# The final sweep: the pins of the tracker issue (r0ny123/mcrit-data#49).
+# The final sweep: the pins of the tracker issue (#170).
 #
 # * tevador/equix with its HashX submodule at bba97f9: upstream's own tree,
 #   at fb00f156a6020675f2fbc43fb108261df8ff6a47 (the newest commit, "deprecation

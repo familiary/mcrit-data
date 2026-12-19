@@ -1,7 +1,7 @@
 """OpenSSL for Linux (ELF), beside the Windows builds of the same releases.
 
-Targeted by backlog issues #32 (the 1.0.x branch and a Linux ELF build) and
-#58 (the 0.9.x branch as static ELF x86). data/OpenSSL held only PE
+Targeted by backlog issues #153 (the 1.0.x branch and a Linux ELF build) and
+#179 (the 0.9.x branch as static ELF x86). data/OpenSSL held only PE
 artefacts, MinGW and one MSVC version, and nothing older than 1.1.1.
 
 Two shapes of build, both measured on this host (gcc 13.3, Ubuntu 24.04).

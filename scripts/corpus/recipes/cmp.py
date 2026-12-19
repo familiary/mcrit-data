@@ -1,4 +1,4 @@
-"""cmp - camgunz/cmp, the single-file C MessagePack serializer (backlog #47).
+"""cmp - camgunz/cmp, the single-file C MessagePack serializer (backlog #168).
 
 Compiled into c-toxcore and so into the Crytox ransomware. No coverage exists
 in the corpus under this or any other name (no data/cmp, no MessagePack
@@ -114,7 +114,7 @@ def _cmp(version, git_ref):
     )
 
 
-# The copy c-toxcore actually vendors (backlog #47): third_party/cmp is a
+# The copy c-toxcore actually vendors (backlog #168): third_party/cmp is a
 # submodule of TokTok/cmp, pinned at 52bfcfa, which is the tip of its master
 # (git ls-remote https://github.com/TokTok/cmp.git master ->
 # 52bfcfa17d2eb4322da2037ad625f5575129cece; the prefix is the one recorded by

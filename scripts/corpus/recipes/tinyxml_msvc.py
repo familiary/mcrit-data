@@ -95,7 +95,7 @@ version, same arch; mingw / msvc counts):
 The pair shares no exact function body, which is the case for holding the
 MSVC axis at all.
 
-Added later (backlog #24): the TIXML_USE_STL build and TinyXML2 2.0.2,
+Added later (backlog #145): the TIXML_USE_STL build and TinyXML2 2.0.2,
 counted on the runner as above (kept + removed = image):
 
     TinyXML 2.6.2 tinyxml_stl  x86  296 + 1532 = 1828   x64  372 + 1538 = 1910

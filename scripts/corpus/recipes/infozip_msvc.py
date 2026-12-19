@@ -92,7 +92,7 @@ PicHash 11855707620856894801), which the x64 images carried before the
 wide-stdio glue baseline, is removed by it in zip.exe and unzip.exe. No
 unnamed function reaches ten instructions in any of the four images.
 
-Added for r0ny123/mcrit-data#23: zip 3.1c and funzip. zip 3.1 was never
+Added for #144: zip 3.1c and funzip. zip 3.1 was never
 released (see infozip.py for the evidence); `infozip_zip_3.1c_msvc` builds the
 last public beta, SourceForge's zip31c.zip (sha256 fda6d053..., "3.1c BETA",
 22 June 2010), over the 3.0 translation units plus zbz2err.c (which 3.1c's
@@ -123,7 +123,7 @@ unzip.exe 6.0 (both MSVC): 8 of 17 on each architecture (inflate.c, crc32).
 Against every libzlib and every 7-Zip image of the same architecture: zip 3.1c
 x64 shares one hash, bi_reverse (11 instructions, deflate's trees.c routine
 that zlib inherited), and nothing else; funzip and the x86 images share none.
-Added later for #23: `infozip_zip_3.1a_msvc` and `infozip_zip_3.1b_msvc`, the
+Added later for #144: `infozip_zip_3.1a_msvc` and `infozip_zip_3.1b_msvc`, the
 other two public zip betas (zip31a.zip, sha256 b68a8d1b...; zip31b.zip, sha256
 44e931c1...; SourceForge unreleased Betas/Zip betas, digests equal to those
 SourceForge lists; ftp.info-zip.org was unreachable from the build host). Same

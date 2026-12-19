@@ -65,7 +65,7 @@ The -O2 is this tooling's own CFLAGS, -Wno-format-truncation is upstream's
 and -O3 -DNDEBUG is CMake's Release default; the last -O wins, so the code is
 -O3. Jansson adds no hardening or visibility flags of its own, unlike cJSON.
 
-Native Linux half (r0ny123/mcrit-data#68 asks for a native GCC build next to
+Native Linux half (#189 asks for a native GCC build next to
 the MinGW DLLs, and a .so with -fvisibility=hidden). The same two tags and the
 same CMake options, built by the host gcc 13.3 to a shared object for x86 and
 x64 (`linux_x86`/`linux_x64`; `{archflag}` supplies -m32/-m64). Flags read from

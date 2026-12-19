@@ -1,7 +1,7 @@
 """nanopb - Protocol Buffers for small C targets (pb_common.c, pb_decode.c,
 pb_encode.c).
 
-backlog r0ny123/mcrit-data#38. data/protobuf is Google's C++ runtime; this
+backlog #159. data/protobuf is Google's C++ runtime; this
 is the unrelated C implementation of the same wire format that firmware,
 embedded and IoT code uses instead, so a sample that parses protobuf without
 Google's library had no reference here. The evidence for wanting it is
@@ -47,7 +47,7 @@ three combinations are shipped, for 0.4.9.2 and as additional artefacts of the
 same recipe beside the default build (see the next section); the limitation
 for every other combination is stated instead.
 
-Generated code and the build-time defines (backlog #38). Three further DLLs
+Generated code and the build-time defines (backlog #159). Three further DLLs
 per version (0.3.9.10, 0.4.5 and 0.4.9.2; the older two are described under
 "The older generators" below),
 each the three runtime files plus ``driver.pb.c``, which the build generates
@@ -293,7 +293,7 @@ def _write(name, lines):
 
 # Generated-code configurations, additional artefacts of 0.4.9.2 only. Each
 # compiles the three runtime files plus the generated driver.pb.c with the
-# build-time defines the tracker names (#38).
+# build-time defines the tracker names (#159).
 _CONFIGS = [
     ("libprotobuf-nanopb-all.dll",
      "-DPB_FIELD_32BIT -DPB_NO_ERRMSG -DPB_BUFFER_ONLY -DPB_ENABLE_MALLOC"),
@@ -489,7 +489,7 @@ RECIPES = {
 
 
 # --- Every other combination of the four PB_* defines the tracker names
-# (#38), and size-optimised builds of the three shipped sets. The shipped
+# (#159), and size-optimised builds of the three shipped sets. The shipped
 # recipes above carry three combinations (-all, -small, -big) at -O2 and -Os
 # for the default runtime only; these recipes add, for each version, the
 # runtime plus the generated driver.pb.c with each of the other twelve

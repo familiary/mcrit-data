@@ -1,5 +1,5 @@
 """miniupnpc - the UPnP IGD client library, used by the proxy module of
-QakBot / Pinkslipbot (r0ny123/mcrit-data#62) and by a long list of P2P and
+QakBot / Pinkslipbot (#183) and by a long list of P2P and
 torrent software.
 
 No coverage existed under any name. miniupnpc lives in the ``miniupnpc/``
@@ -64,7 +64,7 @@ by name. MinGW's inline ``printf`` / ``fprintf`` / ``snprintf`` wrappers are
 compiled into the library at -Os, and the baseline measures them at -O0 and
 -O2 only; see the README for the survivors.
 
-The 1.9 line, added for the window issue #62 suggests (1.9.x to 2.1.x).
+The 1.9 line, added for the window issue #183 suggests (1.9.x to 2.1.x).
 Upstream has no git tag that tells the 1.9.x snapshots apart: ``miniupnpc_1_9``
 (ce56baf8) is the only one, and VERSION reads "1.9" from 2014-01-31 (b72a782)
 until 2.0, tarballs included. What is dated is the release tarballs that
