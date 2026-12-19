@@ -1,0 +1,66 @@
+{
+  "Diamorphine_2026-11-03_gcc13_x64_diamorphine.ko": {
+    "architecture": "x64",
+    "build_flags": "upstream Makefile (obj-m := diamorphine.o) against linux-5.19.17 built from source, KDIR pointed at the pinned tree; ARCH=x86_64 for x64 and ARCH=i386 for x86, CC=gcc forced on the make line so the kernel's arch Makefile owns the ABI flags; kernel ARCH defconfig, modules_prepare, then an out-of-tree M= module build",
+    "built_artifact": "diamorphine.ko",
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "component": "",
+    "dependencies": {
+      "kernel": {
+        "archive": "linux-5.19.17.tar.xz",
+        "sha256": "c93bb384a97ad1f0a4f18e442ce0291242722f78023eca658b22344541f09489",
+        "url": "https://cdn.kernel.org/pub/linux/kernel/v5.x/linux-5.19.17.tar.xz"
+      }
+    },
+    "family": "Diamorphine",
+    "generated": "2026-12-19",
+    "is_blob": false,
+    "license": "BSD 3-clause (LICENSE.txt, Copyright 2014 Victor N. Ramos Mello); the module declares MODULE_LICENSE(\"Dual BSD/GPL\")",
+    "mcrit": "data/Diamorphine/x64/mcrit/Diamorphine_2026-11-03_gcc13_x64_diamorphine.ko.mcrit",
+    "notes": "Linux LKM rootkit, a single translation unit with no vendored code. Built as a non-operational fingerprint image: the .ko is compiled and disassembled, never signed, installed or loaded. The first .ko in this corpus - see the docstring for why a relocatable kernel object was previously out of reach (SMDA 4.8.0 could not resolve ET_REL layout, and a 6.x kernel's kCFI __pfx_ pads took the names) and why both problems are gone here: SMDA 7.0.0 relocates each section off address 0 so functions land on real prologues, and the 5.19.17 pin predates kCFI call padding so there are no __pfx_ pads. Run under a separate smda==7.0.0 pin; the rest of the corpus stays on smda==4.8.0 and the recorded smda_version is how the two are told apart. 13 functions on each architecture, all carrying their ELF symbol, checked against readelf -sW. Kernel pinned by sha256 and fetched as source. 5.19.17 is the kernel in Gen Digital's reported sample.",
+    "num_functions": 13,
+    "sha256": "bee99dc2b78b45e6548b83dceec19c488bdccb1621d28584a273511c07fc32d1",
+    "smda": "data/Diamorphine/x64/smda/Diamorphine_2026-11-03_gcc13_x64_diamorphine.ko.7z",
+    "smda_version": "7.0.0",
+    "source": {
+      "commit": "7f0aaf1a60797558330b2a30f45017a255da38ef",
+      "git_ref": "7f0aaf1a60797558330b2a30f45017a255da38ef",
+      "git_url": "https://github.com/m0nad/Diamorphine.git"
+    },
+    "toolchain": "gcc13_x64",
+    "upstream": "https://github.com/m0nad/Diamorphine",
+    "version": "2026-11-03"
+  },
+  "Diamorphine_2026-11-03_gcc13_x86_diamorphine.ko": {
+    "architecture": "x86",
+    "build_flags": "upstream Makefile (obj-m := diamorphine.o) against linux-5.19.17 built from source, KDIR pointed at the pinned tree; ARCH=x86_64 for x64 and ARCH=i386 for x86, CC=gcc forced on the make line so the kernel's arch Makefile owns the ABI flags; kernel ARCH defconfig, modules_prepare, then an out-of-tree M= module build",
+    "built_artifact": "diamorphine.ko",
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "component": "",
+    "dependencies": {
+      "kernel": {
+        "archive": "linux-5.19.17.tar.xz",
+        "sha256": "c93bb384a97ad1f0a4f18e442ce0291242722f78023eca658b22344541f09489",
+        "url": "https://cdn.kernel.org/pub/linux/kernel/v5.x/linux-5.19.17.tar.xz"
+      }
+    },
+    "family": "Diamorphine",
+    "generated": "2026-12-19",
+    "is_blob": false,
+    "license": "BSD 3-clause (LICENSE.txt, Copyright 2014 Victor N. Ramos Mello); the module declares MODULE_LICENSE(\"Dual BSD/GPL\")",
+    "mcrit": "data/Diamorphine/x86/mcrit/Diamorphine_2026-11-03_gcc13_x86_diamorphine.ko.mcrit",
+    "notes": "Linux LKM rootkit, a single translation unit with no vendored code. Built as a non-operational fingerprint image: the .ko is compiled and disassembled, never signed, installed or loaded. The first .ko in this corpus - see the docstring for why a relocatable kernel object was previously out of reach (SMDA 4.8.0 could not resolve ET_REL layout, and a 6.x kernel's kCFI __pfx_ pads took the names) and why both problems are gone here: SMDA 7.0.0 relocates each section off address 0 so functions land on real prologues, and the 5.19.17 pin predates kCFI call padding so there are no __pfx_ pads. Run under a separate smda==7.0.0 pin; the rest of the corpus stays on smda==4.8.0 and the recorded smda_version is how the two are told apart. 13 functions on each architecture, all carrying their ELF symbol, checked against readelf -sW. Kernel pinned by sha256 and fetched as source. 5.19.17 is the kernel in Gen Digital's reported sample.",
+    "num_functions": 13,
+    "sha256": "19bf4047e6235effdd948112f6118ba7827d569fa2cf3023ce1834b3fad566cf",
+    "smda": "data/Diamorphine/x86/smda/Diamorphine_2026-11-03_gcc13_x86_diamorphine.ko.7z",
+    "smda_version": "7.0.0",
+    "source": {
+      "commit": "7f0aaf1a60797558330b2a30f45017a255da38ef",
+      "git_ref": "7f0aaf1a60797558330b2a30f45017a255da38ef",
+      "git_url": "https://github.com/m0nad/Diamorphine.git"
+    },
+    "toolchain": "gcc13_x86",
+    "upstream": "https://github.com/m0nad/Diamorphine",
+    "version": "2026-11-03"
+  }
+}
