@@ -98,6 +98,7 @@ Offensive tooling
 * [BlackBoneDrv](#blackbonedrv)
 * [SysWhispers](#syswhispers)
 * [Hidden](#hidden)
+* [Havoc](#havoc)
 
 String obfuscation
 * [Obfuscate](#obfuscate)
@@ -1493,7 +1494,7 @@ Generated with `scripts/build_corpus.py`; see `data/CallObfuscator/provenance.js
 
 ## Offensive tooling
 
-Public offensive-tooling code bases that are copied into implants more or less verbatim. Every one of them needs Visual Studio - ATL, the DIA SDK, MASM, or in the two kernel drivers' case a WDK - and they are built on a windows-2022 runner by `.github/workflows/windows-reference-data.yml` rather than approximated with GCC.
+Public offensive-tooling code bases. Most are code copied into implants more or less verbatim and need Visual Studio - ATL, the DIA SDK, MASM, or in the two kernel drivers' case a WDK - so they are built on a windows-2022 runner by `.github/workflows/windows-reference-data.yml` rather than approximated with GCC. The exception is Havoc's Demon, which isn't copied into an implant but is itself the implant, and is written for mingw-w64 - so it's built with GCC like the library families and its data is committed here directly.
 ### VX-API<a id='vx-api'></a>
 
 A collection of Win32 API-abuse routines. Upstream ships no static-library or DLL configuration, so the sources are compiled into one and linked with `/OPT:NOREF`, which keeps routines nothing calls - the point here is coverage, not a minimal binary. A small number of sources need ATL or `__try`/`__except` and are skipped.  
@@ -1561,6 +1562,18 @@ Generated with `scripts/build_corpus.py`; see `data/Hidden/provenance.json` for 
 |----------|---------|----------|-------|------|
 | Hidden | 2022-07-14 | MSVC 19.44 (Visual Studio 2022, v143) | [x64 PE](data/Hidden/x64/mcrit/Hidden_2022-07-14_msvc143_x64_Hidden.sys.mcrit) | [x64 PE](data/Hidden/x64/smda/Hidden_2022-07-14_msvc143_x64_Hidden.sys.7z) |
 | Hidden | 2022-07-14 | MSVC 19.44 (Visual Studio 2022, v143) | [x64 PE](data/Hidden/x64/mcrit/Hidden_2022-07-14_msvc143_x64_HiddenCLI.exe.mcrit) | [x64 PE](data/Hidden/x64/smda/Hidden_2022-07-14_msvc143_x64_HiddenCLI.exe.7z) |
+<!-- /generated -->
+
+### Havoc<a id='havoc'></a>
+
+The Demon, the implant of the Havoc C2 framework. Unlike the rest of this group it isn't code copied into someone else's implant - it is the implant, and Havoc's teamserver builds it from this C and assembly with mingw-w64 at payload-generation time, so a GCC build is the compiler behind every Demon in the wild, not an approximation. Built x64 from the source list the project's CMakeLists names, with the two NASM stubs (return-address spoofing and the syscall invoker) assembled and linked in. The config is compiled empty - it's runtime data the teamserver fills per build, not code - and the symbol table is kept: real Demons ship stripped, but stripping removes no `.text`, so the PicHashes match a stripped sample while SMDA can still name the functions. The 148 mingw runtime and startup functions the link pulls in are removed by the glue baseline, leaving 374 that are the Demon's own code. x64 only for now - the x86 Demon builds but wants its 32-bit entry handling confirmed against the teamserver first.
+
+Generated with `scripts/build_corpus.py`; see `data/Havoc/provenance.json` for source digests, compiler and flags.
+
+<!-- generated: Havoc -->
+| Name     | Version | Compiler | MCRIT | SMDA |
+|----------|---------|----------|-------|------|
+| Havoc Demon | 2025-12-18 | mingw-w64 GCC 13 | [x64 PE](data/Havoc/x64/mcrit/Havoc_2025-12-18_mingw13_x64_demon.mcrit) | [x64 PE](data/Havoc/x64/smda/Havoc_2025-12-18_mingw13_x64_demon.7z) |
 <!-- /generated -->
 
 ## String obfuscation
