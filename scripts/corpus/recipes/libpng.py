@@ -13,6 +13,7 @@ only libpng.
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
+from ._zlib_mirrors import zlib_mirrors
 
 
 _ZLIB_VERSION = "1.3.1"
@@ -44,7 +45,7 @@ RECIPES = {
         # zlib is pinned by digest and staged before configure.
         extra_sources={"zlib_archive": Source(
             url="https://zlib.net/fossils/zlib-%s.tar.gz" % _ZLIB_VERSION,
-            sha256=_ZLIB_SHA256)},
+            sha256=_ZLIB_SHA256, mirrors=zlib_mirrors(_ZLIB_VERSION))},
         build=[
             BuildStep(_STAGE_ZLIB),
             BuildStep(_CMAKE),

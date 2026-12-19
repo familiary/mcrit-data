@@ -1,17 +1,43 @@
 """Download, verify and unpack unmodified upstream source."""
 
 import hashlib
+import logging
 import os
 import shutil
 import subprocess
 import tarfile
+import time
 import zipfile
 
 from . import config
 
+LOGGER = logging.getLogger(__name__)
+
 
 class FetchError(RuntimeError):
     pass
+
+
+# Seconds to wait before each further attempt of a network command. One run
+# fetches a few hundred sources, and an outage of a few minutes at one host
+# (github.com refusing connections until git's fixed 300 s connect timeout,
+# SourceForge answering 503/504 for longer than curl's own retries last) used
+# to fail every recipe it touched. Only the transfer is repeated: what is
+# fetched is still checked against the pin, and nothing else changes.
+NETWORK_RETRY_DELAYS = (60, 180)
+
+
+def _network(cmd):
+    """Run a network command, retrying it after NETWORK_RETRY_DELAYS."""
+    for delay in NETWORK_RETRY_DELAYS + (None,):
+        try:
+            return subprocess.run(cmd, check=True)
+        except subprocess.CalledProcessError as error:
+            if delay is None:
+                raise
+            LOGGER.warning("%s exited with %s; retrying in %d s",
+                           " ".join(cmd[:4]), error.returncode, delay)
+            time.sleep(delay)
 
 
 def sha256_file(path):
@@ -22,12 +48,32 @@ def sha256_file(path):
     return digest.hexdigest()
 
 
-def download(url, expected_sha256):
+def download(url, expected_sha256, mirrors=()):
     """Fetch ``url`` into the download cache and verify it against its pin.
 
     A cached file whose digest no longer matches is re-downloaded once, which
     covers a truncated earlier transfer without masking a genuine mismatch.
+
+    ``mirrors`` are tried in order only if ``url`` cannot produce the pinned
+    digest. The digest is the identity of the archive, so a mirror that
+    matches it served the same bytes; the file is cached under ``url``'s name
+    either way. Only when every URL fails is the error raised, naming each.
     """
+    if not mirrors:
+        return _download_one(url, expected_sha256, cache_key=url)
+    errors = []
+    for candidate in (url,) + tuple(mirrors):
+        try:
+            return _download_one(candidate, expected_sha256, cache_key=url)
+        except (FetchError, subprocess.CalledProcessError) as error:
+            errors.append("%s: %s" % (candidate, error))
+            LOGGER.warning("download from %s failed (%s); trying the next "
+                           "mirror", candidate, error)
+    raise FetchError("no URL produced sha256 %s:\n  %s"
+                     % (expected_sha256, "\n  ".join(errors)))
+
+
+def _download_one(url, expected_sha256, cache_key):
     if not expected_sha256:
         raise FetchError("url sources must pin sha256 (%s); an unpinned "
                          "download records whatever the server happened to "
@@ -38,10 +84,10 @@ def download(url, expected_sha256):
     # one cache entry and the second would silently build the first's source.
     # The URL digest namespaces the cache; the file keeps its own name so
     # recorded provenance stays readable.
-    bucket = hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
+    bucket = hashlib.sha256(cache_key.encode("utf-8")).hexdigest()[:16]
     cache_dir = os.path.join(config.DOWNLOAD_DIR, bucket)
     os.makedirs(cache_dir, exist_ok=True)
-    target = os.path.join(cache_dir, os.path.basename(url.split("?")[0]))
+    target = os.path.join(cache_dir, os.path.basename(cache_key.split("?")[0]))
     for attempt in range(2):
         if not os.path.exists(target):
             # --retry alone only covers timeouts and HTTP 5xx, with a 1-2-4
@@ -49,10 +95,10 @@ def download(url, expected_sha256):
             # SSL handshake error) is never retried and a host that stalls
             # for a minute fails the whole run. --retry-all-errors covers the
             # former, the fixed delay and bounded connect time the latter.
-            subprocess.run(["curl", "-sSL", "--fail",
-                            "--retry", "5", "--retry-all-errors",
-                            "--retry-delay", "10", "--connect-timeout", "30",
-                            "-o", target, url], check=True)
+            _network(["curl", "-sSL", "--fail",
+                      "--retry", "5", "--retry-all-errors",
+                      "--retry-delay", "10", "--connect-timeout", "30",
+                      "-o", target, url])
         digest = sha256_file(target)
         if digest == expected_sha256:
             return target, digest
@@ -75,7 +121,8 @@ def fetch_dependency(source, name):
     """
     if source.git_url:
         return fetch_source(source, name)
-    archive, digest = download(source.url, source.sha256)
+    archive, digest = download(source.url, source.sha256,
+                               source.mirrors)
     return archive, {"url": source.url, "sha256": digest,
                      "archive": os.path.basename(archive)}
 
@@ -152,14 +199,14 @@ def fetch_source(source, name):
         subprocess.run(["git", "init", "-q", workspace], check=True)
         subprocess.run(["git", "-C", workspace, "remote", "add", "origin", source.git_url],
                        check=True)
-        subprocess.run(["git", "-C", workspace, "fetch", "-q", "--depth", "1",
-                        "origin", source.git_ref], check=True)
+        _network(["git", "-C", workspace, "fetch", "-q", "--depth", "1",
+                  "origin", source.git_ref])
         subprocess.run(["git", "-C", workspace, "checkout", "-q", "FETCH_HEAD"], check=True)
         # A submodule that fails to fetch used to be ignored, which produces a
         # build from an incomplete tree - and the artefact then silently lacks
         # whatever the submodule contributed.
-        subprocess.run(["git", "-C", workspace, "submodule", "update", "-q",
-                        "--init", "--recursive", "--depth", "1"], check=True)
+        _network(["git", "-C", workspace, "submodule", "update", "-q",
+                  "--init", "--recursive", "--depth", "1"])
         commit = subprocess.run(["git", "-C", workspace, "rev-parse", "HEAD"],
                                 capture_output=True, text=True, check=True).stdout.strip()
         root = workspace
@@ -175,7 +222,8 @@ def fetch_source(source, name):
     else:
         if not source.url:
             raise FetchError("source needs either url or git_url")
-        archive, digest = download(source.url, source.sha256)
+        archive, digest = download(source.url, source.sha256,
+                               source.mirrors)
         _extract(archive, workspace)
         root = _single_child(workspace)
         provenance = {"url": source.url, "sha256": digest,

@@ -9,6 +9,7 @@ compiler-to-compiler comparison possible for identical upstream code.
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
+from ._zlib_mirrors import zlib_mirrors
 
 
 def _zlib(version, sha256):
@@ -18,7 +19,7 @@ def _zlib(version, sha256):
         upstream="https://github.com/madler/zlib",
         license="zlib",
         source=Source(url="https://zlib.net/fossils/zlib-%s.tar.gz" % version,
-                      sha256=sha256),
+                      sha256=sha256, mirrors=zlib_mirrors(version)),
         # win32/Makefile.gcc is upstream's own MinGW build. STRIP has to be
         # overridden on the command line rather than in the environment,
         # because the makefile assigns it itself; without that the COFF symbol
