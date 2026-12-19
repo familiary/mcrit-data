@@ -26,6 +26,7 @@ spreading it would need other mingw-w64 GCC builds.
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
+from ._zlib_mirrors import zlib_mirrors
 
 
 # A DLL, not an EXE. The exerciser exports one function and defines no main,
@@ -49,7 +50,8 @@ RECIPES = {
         # zlib is used only as a trivial, digest-pinned stand-in source tree
         # so the recipe still goes through the same fetch and provenance path.
         source=Source(url="https://zlib.net/fossils/zlib-1.3.1.tar.gz",
-                      sha256="9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"),
+                      sha256="9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23",
+                      mirrors=zlib_mirrors("1.3.1")),
         build=[BuildStep(_BUILD)],
         artifacts=[Artifact(path="libstdcxx_exerciser.dll",
                             component="libstdcxx_exerciser.dll")],

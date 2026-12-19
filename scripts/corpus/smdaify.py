@@ -172,6 +172,28 @@ def _drop_excluded(report, patterns):
     return len(doomed)
 
 
+def _dedupe_functions(report):
+    """Collapse functions sharing PicHash and symbol name; return the names.
+
+    Keeps the lowest-addressed copy. A whole static library routinely carries
+    the same helper compiled into several objects, and one reference sample
+    needs it once.
+    """
+    seen = set()
+    dropped = []
+    for offset, function in sorted(report.xcfg.items()):
+        key = (function.pic_hash, function.function_name)
+        if key in seen:
+            dropped.append(function.function_name)
+            del report.xcfg[offset]
+        else:
+            seen.add(key)
+    report._sorted_functions = None
+    if dropped:
+        _recompute_statistics(report)
+    return dropped
+
+
 def assert_symbols_survived(report, binary_path, min_named_ratio):
     """Refuse a report whose build stripped its symbols.
 
@@ -328,7 +350,7 @@ def smdaify(binary_path, family, version, component, is_library=True,
             toolchain_id=None, drop_crt_glue=True, filename=None,
             min_named_ratio=0.5, is_blob=False, bitness=None,
             base_addr=0x400000, pdb_path="", min_functions=None,
-            exclude_functions=()):
+            exclude_functions=(), dedupe=False, duplicates=None):
     """Disassemble ``binary_path`` and label it the way the corpus expects.
 
     ``min_functions`` is the recipe's replacement for
@@ -338,6 +360,9 @@ def smdaify(binary_path, family, version, component, is_library=True,
     number removed by them is left on the returned report as
     ``excluded_function_count``; the second return value stays the list of
     glue functions, exactly as before.
+
+    ``dedupe`` collapses functions with equal PicHash and name; the names
+    collapsed are appended to the ``duplicates`` list when one is given.
     """
     if is_blob:
         if bitness not in (32, 64):
@@ -367,6 +392,10 @@ def smdaify(binary_path, family, version, component, is_library=True,
     report.excluded_function_count = 0
     if exclude_functions and not is_blob:
         report.excluded_function_count = _drop_excluded(report, exclude_functions)
+    if dedupe:
+        dropped = _dedupe_functions(report)
+        if duplicates is not None:
+            duplicates.extend(dropped)
 
     if is_blob:
         recovered = report.statistics.num_instructions if report.statistics else 0

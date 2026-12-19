@@ -49,6 +49,7 @@ touches, which is why one function covers both versions built here):
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
+from ._zlib_mirrors import zlib_mirrors
 
 
 # LDFLAGS is replaced rather than added to: nmake gives a command-line macro
@@ -85,7 +86,7 @@ def _zlib_msvc(version, sha256):
         # The same tarball and the same digest the MinGW recipe pins, so the
         # two artefacts differ only in the compiler.
         source=Source(url="https://zlib.net/fossils/zlib-%s.tar.gz" % version,
-                      sha256=sha256),
+                      sha256=sha256, mirrors=zlib_mirrors(version)),
         build=[
             BuildStep(_NMAKE),
             # Cheap insurance, as in xz_msvc.py: build.py reports a missing
