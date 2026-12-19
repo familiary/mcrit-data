@@ -82,6 +82,7 @@ failure risk.
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
+from ._vendored import SEVENZIP as _VENDORED
 
 
 # /Z7 rather than /Zi: Build.mak compiles with -MP$(NUMBER_OF_PROCESSORS), so
@@ -165,6 +166,7 @@ def _sevenzip_msvc(version, code, sha256, license):
         toolchains=["msvc_x86", "msvc_x64"],
         build_flags=_BUILD_FLAGS,
         notes=_NOTES,
+        vendored_components=_VENDORED[version, "msvc"],
     )
 
 

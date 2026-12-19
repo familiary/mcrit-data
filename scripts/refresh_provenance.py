@@ -10,7 +10,11 @@ records already committed, no matter how the recipe is corrected afterwards.
 Rebuilding a family to repair a metadata string would cost hours of compiling
 and disassembly to change nothing in the artefact: the binary, its sha256 and
 every recovered function are identical either way. This rewrites just those
-four strings in place instead.
+four strings in place instead, plus ``vendored_components``: the third-party
+files a recipe declares its source tree carries (recipe.VendoredComponent).
+Those describe the pinned source, not the build, and are declared on the
+recipe so that a rebuild writes them again; this keeps the records already
+committed in step with the declaration.
 
 It is not a substitute for regenerating a family whose build actually
 changed. The moment a source pin, a build step, a compiler, a toolchain or a
@@ -44,7 +48,8 @@ from corpus.toolchain import canonical_alias
 # Everything else in an entry - digests, source pin, compiler, counts, paths,
 # the removed-function list - records what happened during a build and cannot
 # be re-derived from a recipe without redoing that build.
-REFRESHED_FIELDS = ("license", "build_flags", "upstream", "notes")
+REFRESHED_FIELDS = ("license", "build_flags", "upstream", "notes",
+                    "vendored_components")
 
 
 class Unmatched(Exception):
@@ -149,7 +154,7 @@ def _resolve(index, family, slug, entry):
     return recipe, _pick_artifact(recipe, entry)
 
 
-def _desired(recipe, artifact):
+def _desired(recipe, artifact, entry):
     return {
         "license": recipe.license,
         "build_flags": artifact.build_flags or recipe.build_flags,
@@ -158,6 +163,12 @@ def _desired(recipe, artifact):
         # a note that has been dropped from a recipe has to be dropped here
         # too rather than left behind as a stale string.
         "notes": recipe.notes or None,
+        # Per image, because a declaration may be limited to some components
+        # and may carry a measurement taken on each architecture; None when
+        # the recipe declares nothing for this artefact, so a dropped
+        # declaration is dropped here too.
+        "vendored_components": recipe.vendored_provenance(
+            artifact, entry.get("architecture")),
     }
 
 
@@ -175,7 +186,7 @@ def refresh_family(family, path, check=False):
         except Unmatched as error:
             problems.append("%s: %s" % (slug, error))
             continue
-        for field, value in _desired(recipe, artifact).items():
+        for field, value in _desired(recipe, artifact, entry).items():
             current = entry.get(field)
             if current == value:
                 continue

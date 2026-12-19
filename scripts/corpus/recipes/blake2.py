@@ -6,7 +6,8 @@ Both preserve blake2b/s, bp/sp, and xb/xs implementations. The source pin is
 2023-02-12 (ed1974ea83433eba7b2d95c5dcd9ac33cb847913). Existing libsodium
 images already contain vendored BLAKE2b reference code; the standalone family
 adds both BLAKE2b and BLAKE2s variants, including parallel and extended-output
-implementations. The libsodium provenance records that vendored component.
+implementations. The libsodium provenance records that vendored component
+(see recipes/_vendored.py).
 
 Image totals are kept+removed=total. Ref: Linux x86 84+4=88, x64 60+6=66;
 MinGW x86 42+50=92, x64 51+50=101; MSVC x86 73+35=108, x64 73+42=115. SSE:
@@ -54,8 +55,9 @@ No MSVC image retains a ``printf``/``vprintf`` wrapper or
 ``__scrt_common_main_seh``.
 
 BLAKE2 elsewhere in the corpus, measured against these standalone images.
-data/OpenSSL and data/7-Zip carry BLAKE2 code that no provenance record
-mentions, so a name search of the corpus does not find it. PicHashes of
+data/OpenSSL and data/7-Zip carry BLAKE2 code that, when this family was
+added, no provenance record mentioned, so a name search of the corpus did
+not find it (it is recorded now: see below). PicHashes of
 functions of 10+ instructions, same architecture, against all twelve images
 of this family:
 
@@ -88,11 +90,17 @@ of this family:
 
 So an upstream-built BLAKE2 image matches neither OpenSSL's nor 7-Zip's
 BLAKE2 bodies; recognising them takes their own families, which already hold
-them. What these notes add is that the names exist there. The cross-family
-notes that this PR does not write, because they belong to other families'
-directories: a data/OpenSSL provenance note (BLAKE2b/BLAKE2s derived code,
-function names above) and a data/7-Zip provenance note (BLAKE2sp rewrite).
-The data/libsodium note is in this PR.
+them. What these notes add is that the names exist there. The OpenSSL,
+7-Zip and libsodium provenance records carry that under
+``vendored_components``, declared in recipes/_vendored.py.
+
+data/argon2 and data/EquiX carry copies of BLAKE2b too (the Argon2
+reference package's src/blake2/blake2b.c, RandomX's copy of it, and HashX's
+hashx/src/blake2.c), also declared there. Those do share bodies with these
+images: blake2b_increment_counter (22 instructions) and rotr64 (18) on MSVC
+x86 under all three families, which is what ``validate --deep`` lists, and
+blake2b_compress between EquiX and the ref images on MinGW and Linux; the
+argon2 and EquiX records name every shared function per image.
 
 GCC x86 startup glue survives with these names and PicHashes. Ref:
 ``_init`` 9608256718953870546, ``deregister_tm_clones`` 2780497305776452871,
@@ -111,6 +119,12 @@ _SOURCE = Source(
     git_ref="ed1974ea83433eba7b2d95c5dcd9ac33cb847913",
 )
 _UPSTREAM = "https://github.com/BLAKE2/BLAKE2"
+# At ed1974ea the README says "All code is triple-licensed under the CC0, the
+# OpenSSL Licence, or the Apache Public License 2.0" and every ref/ and sse/
+# source file carries the same choice in its header ("You may use this under
+# the terms of the CC0, the OpenSSL Licence, or the Apache Public License 2.0,
+# at your option"); COPYING holds the CC0 1.0 text.
+_LICENSE = "CC0-1.0 OR OpenSSL OR Apache-2.0"
 
 
 def _recipe(mode, flavor, toolchains):
@@ -141,7 +155,7 @@ def _recipe(mode, flavor, toolchains):
         family="BLAKE2",
         version=version,
         upstream=_UPSTREAM,
-        license="See upstream source",
+        license=_LICENSE,
         source=_SOURCE,
         build=[BuildStep(command)],
         artifacts=[Artifact(**artifact_args)],
@@ -151,11 +165,13 @@ def _recipe(mode, flavor, toolchains):
                "single shared image without the self-test mains. "
                "The upstream source tree is unchanged. Measured: the BLAKE2 "
                "code in data/libsodium (vendored) and data/OpenSSL and "
-               "data/7-Zip (derived or rewritten, not recorded in their "
-               "provenance) shares no PicHash of 10+ instructions with "
+               "data/7-Zip (derived or rewritten; each recorded under "
+               "vendored_components) shares no PicHash of 10+ instructions with "
                "these images apart from the unnamed libgcc ___chkstk probe "
                "and, on OpenSSL 1.1.1w MSVC, the U32TO8/U8TOU32/rotr64 "
-               "helpers; see the module docstring." % mode),
+               "helpers. data/argon2 and data/EquiX carry copies of BLAKE2b "
+               "that do share bodies with these images, recorded under "
+               "their vendored_components; see the module docstring." % mode),
     )
 
 

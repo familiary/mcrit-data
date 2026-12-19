@@ -79,6 +79,7 @@ uses for /permissive and /Brepro. Upstream source is untouched.
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
+from ._vendored import LIBSODIUM as _VENDORED
 
 
 _CONFIG = "ReleaseDLL"
@@ -131,6 +132,7 @@ def _libsodium_msvc(version, vs_dir, source, license="ISC"):
                             component="libsodium.dll",
                             pdb=out_dir + "libsodium.pdb")],
         toolchains=["msvc_x86", "msvc_x64"],
+        vendored_components=_VENDORED[version, "msvc"],
         # Read out of Common.props / Release.props / DLL.props / ReleaseDLL
         # .props rather than assumed: Optimization MaxSpeed is /O2,
         # InlineFunctionExpansion OnlyExplicitInline is /Ob1 - not /Ob2, which

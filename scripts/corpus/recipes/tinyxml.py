@@ -14,8 +14,9 @@ which TinyXML2 inherited verbatim; the rest are compiler and C library glue
 (see "Measured baseline gaps" below). One function in common is a shared
 ancestor, not a shared family - hence two recipes, not one.
 
-TinyXML is a single version: 2.6.2 was the last release (2011) and is what
-every vendored copy and distro package is. Upstream publishes no checksum
+TinyXML 2.6.2 was the last release (2011) and is what every vendored copy
+and distro package is. The first revision built it alone; the second pass
+below adds every other release on SourceForge. Upstream publishes no checksum
 beyond the file listing, and there is no GitHub repository for it
 (git ls-remote on github.com/leethomason/tinyxml finds none), so the
 SourceForge zip is pinned by a sha256 computed from the download. Its Makefile builds the four
@@ -35,10 +36,14 @@ release exists on SourceForge (the file listing has 1.2.4, 2.1.1 ... 2.6.2,
 and ``tinyxml_2_0_2.zip`` returns 404), whereas leethomason/tinyxml2 has an
 annotated tag ``2.0.2`` (commit b59ac45131eab3ad1f53b0d3ec60a98e8a96230a). That
 tag is built as ``TinyXML2_2.0.2`` and is the likeliest referent; this is
-stated as an inference, not a fact. Kept 221 / 220, removed 156 / 152 (totals
-377 / 372, x86 / x64). It shares 30 / 19 PicHashes with 11.0.0, 31 / 23 with
-6.2.0 and 31 / 23 with 9.0.0, and 4 / 2 with either TinyXML build, so it is a
-distinct enough release to keep alongside the three existing ones.
+stated as an inference, not a fact. Kept 220 / 219, removed 157 / 153 (totals
+377 / 372, x86 / x64). It shares 29 / 18 PicHashes with 11.0.0, 30 / 22 with
+6.2.0 and 30 / 22 with 9.0.0, and 4 / 2 with either TinyXML build, so it is a
+distinct enough release to keep alongside the three existing ones. (Counted
+after the refilter of familiary/mcrit-data#122, which removed mingw-w64's
+C++ ``printf`` wrapper from every TinyXML2 MinGW image. Before it, kept was
+one higher, removed one lower, and each count shared with a TinyXML2 release
+one higher.)
 
 TinyXML2 has eleven tags. Five were built (6.2.0, 8.0.0, 9.0.0, 10.0.0,
 11.0.0) and compared by shared PicHashes (>= 10 instructions, x86 / x64,
@@ -49,12 +54,12 @@ percent of the smaller sample):
     6.2.0 ~ 11.0.0  65 / 52        9.0.0 ~ 11.0.0 85 / 66
     8.0.0 ~ 11.0.0  72 / 60        10.0.0 ~ 11.0.0 87 / 68
 
-Three are kept (a fourth, 2.0.2, was added later for the FOSSIL reference
-build; see above). 6.2.0 (2018) and 11.0.0 (current) are the ends of the range
+The first revision kept three (a fourth, 2.0.2, was added later for the
+FOSSIL reference build; see above). 6.2.0 (2018) and 11.0.0 (current) are the ends of the range
 and share only 52-65% of their functions; 9.0.0 is the middle, shared 66-85%
 with the ends, and is the version Debian 12 and Ubuntu 22.04 package. 8.0.0
-and 10.0.0 are each 79-88% identical to a kept neighbour and add nothing a
-match against the others would miss, so they were dropped after measuring.
+and 10.0.0 are each 79-88% identical to a kept neighbour, so the first
+revision dropped them after measuring. The second pass below commits them.
 
 Neither library has a library target in a form this pipeline can use, and
 upstream's CMake would add test programs. Both are built with a one-line
@@ -68,12 +73,14 @@ tooling). The MinGW glue baseline does not remove the following, which are
 not TinyXML code:
 
   - the C++-mangled instantiations of mingw-w64's inline stdio wrappers:
-    ``printf(char const*, ...)``, ``fprintf(_iobuf*, ...)``,
-    ``sscanf(...)`` and ``snprintf(...)``. The baseline has the C names
-    (``printf``), and a name mismatch keeps the function. x64 PicHashes:
-    printf 680774687785349816 (19 instr), snprintf 16490718028979370955 (7),
-    sscanf 12953795935183878673 (8); x86: printf 9440566005262149013 (13),
-    snprintf 13452334924305760106 (12), sscanf 9556021495551873692 (10).
+    ``fprintf(_iobuf*, ...)``, ``sscanf(...)`` and ``snprintf(...)``. The
+    baseline has the C names, and a name mismatch keeps the function. x64
+    PicHashes: snprintf 16490718028979370955 (7), sscanf 12953795935183878673
+    (8); x86: snprintf 13452334924305760106 (12), sscanf 9556021495551873692
+    (10). ``printf(char const*, ...)`` was in this list (x64
+    680774687785349816, 19 instructions; x86 9440566005262149013, 13). Since
+    familiary/mcrit-data#122 a MinGW probe emits it, and refilter removed it
+    from every TinyXML2 MinGW image.
   - ``___chkstk_ms`` (libgcc stack probe), emitted with no symbol, so the
     baseline's name-and-hash rule can never match it: 15 instructions,
     x64 PicHash 12578432865501340970, x86 16132965489037543538.
@@ -82,10 +89,12 @@ not TinyXML code:
     9.0.0 and 11.0.0 builds (x64 checked).
   - operator new/delete and ``_Unwind_Resume`` thunks (1 instruction).
 
-The two new builds carry the same gaps (``printf``/``snprintf``/``sscanf``/
-``fprintf`` instantiations, ``___chkstk_ms`` unnamed, ``_Unwind_Resume``).
+The two new builds carry the same gaps (``snprintf``/``sscanf``/``fprintf``
+instantiations, ``___chkstk_ms`` unnamed, ``_Unwind_Resume``).
 
-No MSVC recipe: not trivial to verify without cl on this host.
+The first revision had no MSVC recipe, because it could not be verified
+without cl on this host. tinyxml_msvc.py now builds both families under
+MSVC on the Windows runner.
 
 Second pass: every other TinyXML release on SourceForge and the TinyXML2
 tags 8.0.0 and 10.0.0, as versions of their own (flags per release in the
@@ -135,8 +144,8 @@ exclusions):
     2.6.0        tinyxml_stl.dll        x86 262 + 159 = 421, x64 221 + 156 = 377
     2.6.1        tinyxml.dll            x86 223 + 158 = 381, x64 191 + 155 = 346
     2.6.1        tinyxml_stl.dll        x86 261 + 159 = 420, x64 221 + 156 = 377
-    8.0.0        tinyxml2.dll           x86 279 + 156 = 435, x64 272 + 152 = 424
-    10.0.0       tinyxml2.dll           x86 283 + 156 = 439, x64 293 + 155 = 448
+    8.0.0        tinyxml2.dll           x86 278 + 157 = 435, x64 271 + 153 = 424
+    10.0.0       tinyxml2.dll           x86 282 + 157 = 439, x64 292 + 156 = 448
 
 Against the nearest other TinyXML image of the same architecture, between 6%
 (2.3.4 x64, 7 of 118) and 97% (2.4.2 x86, 130 of 134) of the PicHashes of ten
@@ -205,7 +214,7 @@ RECIPES = {
 
 
 # --- Every other TinyXML release on SourceForge, and the two TinyXML2 tags
-# that were measured and dropped. The issue's "TinyXML 2.0.2" does not exist
+# that the first revision measured and dropped. The issue's "TinyXML 2.0.2" does not exist
 # (no 2.0.2 folder under tinyxml/tinyxml/ and tinyxml_2_0_2.zip answers 404),
 # so it is not built; every release that does exist is. The tarballs carry no
 # published checksum; the sha256 values below were computed from the

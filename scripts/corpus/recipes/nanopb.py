@@ -1,7 +1,7 @@
 """nanopb - Protocol Buffers for small C targets (pb_common.c, pb_decode.c,
 pb_encode.c).
 
-backlog r0ny123/mcrit-data#38. data/protobuf is Google's C++ runtime; this
+backlog #159. data/protobuf is Google's C++ runtime; this
 is the unrelated C implementation of the same wire format that firmware,
 embedded and IoT code uses instead, so a sample that parses protobuf without
 Google's library had no reference here. The evidence for wanting it is
@@ -47,7 +47,7 @@ three combinations are shipped, for 0.4.9.2 and as additional artefacts of the
 same recipe beside the default build (see the next section); the limitation
 for every other combination is stated instead.
 
-Generated code and the build-time defines (backlog #38). Three further DLLs
+Generated code and the build-time defines (backlog #159). Three further DLLs
 per version (0.3.9.10, 0.4.5 and 0.4.9.2; the older two are described under
 "The older generators" below),
 each the three runtime files plus ``driver.pb.c``, which the build generates
@@ -56,7 +56,9 @@ with upstream's own ``generator/nanopb_generator.py`` from a minimal
 nested-message and oneof fields) and a ``driver.options`` giving the
 strings and arrays fixed sizes. Both files are written by the build, and the
 generator runs against protoc from ``grpcio-tools==1.85.1`` installed with
-``pip --target`` into the build tree, so nothing is installed on the host. The
+``pip --target`` into the build tree, so nothing is installed on the host
+(hash-checked, from ``scripts/corpus/requirements/nanopb-protoc-1.85.1.txt``,
+which also pins its dependencies; see the comment at ``_REQUIREMENTS``). The
 defines are in each artefact's build_flags:
 
   libprotobuf-nanopb-all    PB_FIELD_32BIT PB_NO_ERRMSG PB_BUFFER_ONLY
@@ -84,12 +86,14 @@ generators are far older than the current protoc, so protoc comes from
 ``grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 setuptools==84.2.1``
 (protoc 3.21.x, installed with ``pip --target`` under Python 3.11, the
 interpreter of the local and CI builds). Nothing in the upstream tree is
-patched; at 0.3.9.10 the two *_pb2.py files are build outputs written into
-generator/proto, as upstream's Makefile does.
+patched; at 0.3.9.10 and 0.4.5 the *_pb2.py files are build outputs written
+into generator/proto, as upstream's Makefile does.
 
   0.4.5      nanopb_generator.py takes driver.proto and runs protoc itself
              (grpc_tools.protoc through PYTHONPATH); driver.options is used
-             exactly as for 0.4.9.2.
+             exactly as for 0.4.9.2. generator/proto/nanopb_pb2.py, which
+             its proto/__init__.py would make in-process, is made first by
+             the same protoc in a process of its own (see _generate_steps).
   0.3.9.10   The generator is Python-2 era and does not take a .proto. It
              reads a protoc descriptor set and imports
              generator/proto/{nanopb,plugin}_pb2.py, which upstream's
@@ -289,7 +293,7 @@ def _write(name, lines):
 
 # Generated-code configurations, additional artefacts of 0.4.9.2 only. Each
 # compiles the three runtime files plus the generated driver.pb.c with the
-# build-time defines the tracker names (#38).
+# build-time defines the tracker names (#159).
 _CONFIGS = [
     ("libprotobuf-nanopb-all.dll",
      "-DPB_FIELD_32BIT -DPB_NO_ERRMSG -DPB_BUFFER_ONLY -DPB_ENABLE_MALLOC"),
@@ -303,9 +307,27 @@ _CONFIGS = [
 # resolved set is what a clean install of these pins gives (python 3.11):
 # grpcio 1.51.3, grpcio-tools 1.51.3 (protoc 3.21.x), protobuf 4.21.12,
 # setuptools 84.2.1.
+#
+# These strings are what build_flags and notes name; what pip installs is the
+# hash-pinned requirements file beside them (scripts/corpus/requirements/),
+# with --require-hashes, so every package of the set, dependencies included,
+# is fixed by version and SHA-256, and --only-binary=:all: so nothing is
+# built from an sdist with unpinned build dependencies.
 _GRPC_TOOLS = "grpcio-tools==1.85.1"
 _OLD_TOOLS = ("grpcio-tools==1.51.3 grpcio==1.51.3 protobuf==4.21.12 "
               "setuptools==84.2.1")
+_REQUIREMENTS = {
+    _GRPC_TOOLS: "nanopb-protoc-1.85.1.txt",
+    _OLD_TOOLS: "nanopb-protoc-1.51.3.txt",
+}
+
+
+def pip_step(tools):
+    """Install the generator's protoc set into gen-deps, hash-checked."""
+    return BuildStep("python -m pip install --quiet --require-hashes "
+                     "--only-binary=:all: --target gen-deps -r "
+                     "{repo}/scripts/corpus/requirements/"
+                     + _REQUIREMENTS[tools])
 
 # 0.3.9.10 reads fixed sizes from the .proto itself (see _generate_steps).
 _DRIVER_PROTO_INLINE = [
@@ -345,12 +367,28 @@ _GENERATORS = {
 def _generate_steps(version):
     tools, style = _GENERATORS[version]
     steps = [
-        BuildStep("python -m pip install --quiet --target gen-deps " + tools),
+        pip_step(tools),
         BuildStep("mkdir gen"),
     ]
     if style == "proto":
         # 0.4.x: nanopb_generator.py takes the .proto and runs protoc itself
         # (grpc_tools.protoc is found through PYTHONPATH).
+        # 0.4.5 makes generator/proto/nanopb_pb2.py on import, with
+        # grpc_tools.protoc run inside the generator's own process, and does it
+        # inside a bare "except: pass" placed before its first import of
+        # google.protobuf.descriptor_pb2. On the Windows runners the generator
+        # intermittently stopped at that next import with "duplicate file name
+        # (google/protobuf/descriptor.proto)": descriptor_pb2 ran a second
+        # time, so a first run had put descriptor.proto in protobuf's default
+        # pool and then failed inside the swallowed block. Running the same
+        # protoc first, in
+        # its own process, gives the byte-identical file, and
+        # proto/__init__.py then finds it newer than nanopb.proto and only
+        # imports it. 0.4.9.2 imports descriptor_pb2 first and reports errors.
+        if version == "0.4.5":
+            steps.append(BuildStep(
+                "python -m grpc_tools.protoc -I. --python_out=. nanopb.proto",
+                cwd="generator/proto", env={"PYTHONPATH": "../../gen-deps"}))
         steps += [
             BuildStep(_write("gen/driver.proto", _DRIVER_PROTO)),
             BuildStep(_write("gen/driver.options", _DRIVER_OPTIONS)),
@@ -451,7 +489,7 @@ RECIPES = {
 
 
 # --- Every other combination of the four PB_* defines the tracker names
-# (#38), and size-optimised builds of the three shipped sets. The shipped
+# (#159), and size-optimised builds of the three shipped sets. The shipped
 # recipes above carry three combinations (-all, -small, -big) at -O2 and -Os
 # for the default runtime only; these recipes add, for each version, the
 # runtime plus the generated driver.pb.c with each of the other twelve

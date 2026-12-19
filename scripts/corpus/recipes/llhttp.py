@@ -30,7 +30,14 @@ git pin named, as a file with a digest. The digest was established with
 gzip -n``, which reproduces GitHub's archives byte for byte: the same command
 gives Homebrew's pinned SHA-256 of the release/v9.4.3 archive
 (1eb813c7...9f36c39) and vcpkg's pinned SHA-512 of the release/v9.3.1
-archive. Built from the tarball, the 9.3.0 images are PicHash-identical to
+archive. For 9.3.0 itself there is an independent record of the real
+download: conan-center-index pins this same URL with this same SHA-256,
+1a2b45cb...22b685a, in recipes/llhttp/all/conandata.yml since its commit
+71cd4173 ("llhttp: add version 9.3.0", #27976, 2025-07-23), and Conan
+verifies that digest on every fetch. (Re-checked for
+familiary/mcrit-data#122: the archive could not be downloaded from the
+environment that check ran in, so the comparison is with that pin and with
+a fresh ``git archive | gzip -n`` of commit 86b83a5, both 1a2b45cb.) Built from the tarball, the 9.3.0 images are PicHash-identical to
 the ones built from the git tag on both architectures: the same 124 (x86)
 and 136 (x64) functions, the same name, instruction count and PicHash for
 every one, and the same 114 and 109 removed. The DLLs' own digests differ
@@ -48,7 +55,9 @@ the sibling recipes do, and it records the flags upstream actually chose
 rather than overridden to Release). One cosmetic side effect: CMake's
 ``configure_file`` writes ``libllhttp.pc`` into the source tree.
 
-One version, measured rather than assumed. Counting functions of at least 10
+The first revision built one version, measured rather than assumed; 9.2.1
+and 9.4.3 have since been added for MinGW (see the end of this file). Counting
+functions of at least 10
 instructions, 9.3.0 and 9.3.1 are PicHash-identical on both architectures
 (44 of 44 on x86, 30 of 30 on x64), and 9.4.3 shares 42 of 44 and 28 of 30
 with 9.3.0; the two that differ are the state machine ``llhttp__internal__run``
@@ -56,8 +65,8 @@ and ``llhttp__internal_init``. 9.2.1 shares 34 of
 41 (x86) and 23 of 29 (x64) with 9.3.0; what differs there is ``run`` again
 (5140 instructions against 5349 on x64), ``llhttp_errno_name`` (81 against 98) and a handful of 12 to 28 instruction callbacks. So the
 non-shared part is one very large function and a few small ones, not a second
-body of code; a matcher is served by 9.3.0 plus MinHash for ``run``, and a
-second version was not added. 9.2.1 is the candidate if one is wanted later.
+body of code; a matcher is served by 9.3.0 plus MinHash for ``run``, and the
+first revision added no second version.
 
 The older joyent/http-parser lineage (a single ``http_parser_execute`` switch,
 the ancestor of llhttp's API and still vendored by older software) is a

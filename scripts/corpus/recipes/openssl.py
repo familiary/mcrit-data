@@ -14,6 +14,7 @@ MinGW/GCC-built Windows binaries, and by proxy ELF builds.
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
+from ._vendored import OPENSSL as _VENDORED
 
 
 # The DLL names carry both the soversion and, on 64-bit only, an -x64 suffix
@@ -55,6 +56,7 @@ def _openssl(version, sha256, url):
         requires=["perl"],
         notes="perlasm generates GAS assembly, so no nasm is needed for the "
               "mingw targets.",
+        vendored_components=_VENDORED.get((version, "mingw"), []),
     )
 
 

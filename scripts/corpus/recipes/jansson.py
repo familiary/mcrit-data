@@ -4,7 +4,9 @@ No coverage exists in the corpus today (checked data/, README.md and this
 file's siblings for the name under any spelling; cJSON and nlohmann_json are
 different projects). Upstream publishes no checksums, hence git tags.
 
-Two versions, 2.13.1 and 2.15.1. 2.15.1 (2026-06-30) is the current release.
+Three versions. The first revision built two, 2.13.1 and 2.15.1, and 2.14
+was added in a second pass (see RECIPES below). 2.15.1 (2026-06-30) is the
+current release.
 2.13.1 is the pick for the older line. GitHub code search for the literal
 `#define JANSSON_VERSION "<v>"` in vendored jansson.h copies gives 111 hits
 for 2.13.1 and 116 for 2.14, then 24 for 2.14.1, 14 for 2.15.0, 13 for 2.13,
@@ -18,8 +20,8 @@ was not measured here.)
 Overlap was measured, not guessed, over functions of at least 10
 instructions, by PicHash, after the glue filter ran (the 2.13.1 : 2.15.1
 row was re-measured after the MinGW libc baseline dropped gettimeofday and
-its two helpers from every artefact; the 2.14 rows predate that and the
-candidate was not kept, so they could not be re-run):
+its two helpers from every artefact; the 2.14 rows were measured before
+that, in the first revision, and are quoted as measured then):
 
                     x86                      x64
     2.13.1 : 2.14   98 of 120 / 125          91 of 113 / 118
@@ -27,9 +29,10 @@ candidate was not kept, so they could not be re-run):
     2.13.1 : 2.15.1 83 of 118 / 140          75 of 111 / 134
 
 So 2.13.1 shares 70% (x86) and 68% (x64) of its functions with 2.15.1, and
-2.15.1 shares 59% and 56% of its own. 2.14, built as a candidate and not
-kept, would have sat in between and added little: it shares 81% and 79% of
-its functions with 2.15.1. And 2.13.1 and 2.15.1 differ where it counts:
+2.15.1 shares 59% and 56% of its own. 2.14 sits in between: it shares 81%
+and 79% of its functions with 2.15.1. The first revision left it out for
+that reason, and the second pass committed it, because an overlap below
+100% is committed. And 2.13.1 and 2.15.1 differ where it counts:
 the largest bodies of the parser and dumper, do_dump (do_dump.constprop.0 1250 and do_dump 672 instructions at 2.13.1 against
 1263 and 680 at 2.15.1, x64), unpack (682 against 774) and parse_value (312
 against 319), all have no PicHash twin across the two, and so do pack, do_deep_copy,
@@ -62,7 +65,7 @@ The -O2 is this tooling's own CFLAGS, -Wno-format-truncation is upstream's
 and -O3 -DNDEBUG is CMake's Release default; the last -O wins, so the code is
 -O3. Jansson adds no hardening or visibility flags of its own, unlike cJSON.
 
-Native Linux half (r0ny123/mcrit-data#68 asks for a native GCC build next to
+Native Linux half (#189 asks for a native GCC build next to
 the MinGW DLLs, and a .so with -fvisibility=hidden). The same two tags and the
 same CMake options, built by the host gcc 13.3 to a shared object for x86 and
 x64 (`linux_x86`/`linux_x64`; `{archflag}` supplies -m32/-m64). Flags read from

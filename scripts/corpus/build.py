@@ -56,6 +56,73 @@ def check_requirements(recipe):
         raise BuildError("missing required tools: %s" % ", ".join(missing))
 
 
+def host_tool_versions(recipe):
+    """{tool: version line} for every tool in ``recipe.host_tools``.
+
+    The first non-empty line the command prints, stdout before stderr, the
+    way Toolchain.version reads a compiler banner. A command that is missing,
+    fails, or prints nothing is a BuildError: the point of declaring the tool
+    is that its version ends up in provenance, and a build that cannot say
+    which one it used should not produce records that look complete.
+    """
+    versions = {}
+    for tool, argv in sorted(recipe.host_tools.items()):
+        try:
+            out = subprocess.run(list(argv), capture_output=True, text=True,
+                                 check=True)
+        except (OSError, subprocess.CalledProcessError) as error:
+            raise BuildError("cannot read the version of host tool %s (%s): %s"
+                             % (tool, " ".join(argv), error))
+        lines = [line.strip() for line in (out.stdout + "\n" + out.stderr)
+                 .splitlines() if line.strip()]
+        if not lines:
+            raise BuildError("host tool %s printed no version (%s)"
+                             % (tool, " ".join(argv)))
+        versions[tool] = lines[0]
+    return versions
+
+
+def check_vendored_sources(recipe, source_root):
+    """Fail if a declared vendored file is missing or not the declared one.
+
+    A VendoredComponent names a file and its digest in the pinned source.
+    Checking that against the tree actually built is what keeps the
+    declaration from describing a file a source bump has changed or removed.
+
+    The file matches if its bytes do, or if they do once CRLF is folded to
+    LF. Declared digests are of upstream's file as published, and git on the
+    Windows runners checks sources out with core.autocrlf=true, so a file
+    committed with LF arrives there with CRLF and a different digest - which
+    failed every MSVC build of a recipe with a declaration. Folding is only
+    the fallback, because some upstreams publish CRLF themselves (7-Zip's
+    C/Blake2s.c) and their declared digest is of those bytes. Any other
+    change to the file still fails.
+    """
+    import hashlib
+
+    problems = []
+    for component in recipe.vendored_components:
+        path = os.path.join(source_root, component.source_path)
+        try:
+            with open(path, "rb") as handle:
+                content = handle.read()
+        except OSError:
+            problems.append("%s is not in the source tree" % component.source_path)
+            continue
+        digest = hashlib.sha256(content).hexdigest()
+        if digest != component.source_sha256 and b"\r\n" in content:
+            folded = hashlib.sha256(content.replace(b"\r\n", b"\n")).hexdigest()
+            if folded == component.source_sha256:
+                digest = folded
+        if digest != component.source_sha256:
+            problems.append("%s has sha256 %s, the recipe declares %s"
+                            % (component.source_path, digest,
+                               component.source_sha256))
+    if problems:
+        raise BuildError("vendored_components do not match the source: "
+                         + "; ".join(problems))
+
+
 def run_build(recipe, toolchain_id, source_root, log_path, dependencies=None):
     """Execute every build step, then confirm the declared artefacts exist.
 

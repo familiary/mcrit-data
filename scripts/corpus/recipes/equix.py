@@ -33,6 +33,7 @@ either image.
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
+from ._vendored import equix_blake2b
 
 
 _VERSION = "tor-0.4.8.25"
@@ -40,6 +41,15 @@ _URL = "https://dist.torproject.org/tor-0.4.8.25.tar.gz"
 _SHA256 = "371cd22178fa4b35e64b03933403890795ce3e304c5850a5b59adcc68820a799"
 _SOURCE = Source(url=_URL, sha256=_SHA256)
 _UPSTREAM = "https://github.com/tevador/equix"
+# Equi-X and HashX are LGPL v3: tevador/equix (and its hashx submodule at
+# bba97f9) ship the GNU LGPL version 3 text as LICENSE, and every source
+# file says "See LICENSE for licensing information". Tor's tree carries the
+# same two LICENSE files (src/ext/equix/LICENSE and hashx/LICENSE, identical
+# to upstream's) and its src/ext/equix/Cargo.toml declares
+# license = "LGPL-3.0-only"; the tor-0.4.8.25 release tarball leaves the
+# LICENSE files out but its sources are the same. hashx/src/blake2.c is
+# BLAKE2b taken from the Argon2 reference "used under CC0", inside that.
+_LICENSE = "LGPL-3.0-only"
 
 
 def _recipe(flavor, toolchains):
@@ -67,12 +77,13 @@ def _recipe(flavor, toolchains):
         family="EquiX",
         version=_VERSION,
         upstream=_UPSTREAM,
-        license="See upstream source",
+        license=_LICENSE,
         source=_SOURCE,
         build=[BuildStep(command)],
         artifacts=[Artifact(**artifact_args)],
         toolchains=toolchains,
         build_flags=flags,
+        vendored_components=equix_blake2b(flavor),
         notes=("Compiled from Tor 0.4.8.25's vendored HashX and Equi-X C "
                "sources with the consumer's eight-byte HashX output size. "
                "Only the C translation units in src/ext/include.am are "
@@ -93,7 +104,7 @@ RECIPES = {
 }
 
 
-# The final sweep: the pins of the tracker issue (r0ny123/mcrit-data#49).
+# The final sweep: the pins of the tracker issue (#170).
 #
 # * tevador/equix with its HashX submodule at bba97f9: upstream's own tree,
 #   at fb00f156a6020675f2fbc43fb108261df8ff6a47 (the newest commit, "deprecation
@@ -114,6 +125,7 @@ def _tevador(flavor, toolchains):
     recipe.version = "tevador-fb00f15"
     recipe.source = Source(git_url="https://github.com/tevador/equix.git",
                            git_ref=_TEVADOR_REF)
+    recipe.vendored_components = equix_blake2b(flavor, tevador=True)
     recipe.build = [BuildStep(recipe.build[0].command + " --root .")]
     if flavor == "msvc":
         recipe.build_flags += ("; advapi32.lib as well (upstream's huge-page "

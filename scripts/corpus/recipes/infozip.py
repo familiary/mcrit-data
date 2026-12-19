@@ -12,8 +12,9 @@ Two programs, two recipes, one family. zip and unzip are versioned
 independently (3.0 and 6.0) and are different code bases, so each is built
 from its own tarball. Both are programs, not libraries - upstream's win32
 makefiles produce executables (plus zipcloak/zipnote/zipsplit and
-unzipsfx/unzip32.dll that are not built, below; funzip is built, see the end of
-the next section) - so the artefacts are
+unzipsfx/unzip32.dll, which the second pass at the end of this docstring
+builds as separate versions; funzip is built, see the end of the next
+section) - so the artefacts are
 EXEs and the deflate/inflate code is the reusable part inside them.
 
 Neither project publishes a checksum. Both tarballs were fetched from
@@ -46,7 +47,7 @@ thunks and, for lm_free, a one-instruction tail jump to free(). Info-ZIP's defla
 code, as expected; what a matcher gets from this family is not shared with
 zlib or 7-Zip.
 
-Added for r0ny123/mcrit-data#23 (which asks for zip 3.1, unzip 6.0, funzip,
+Added for #144 (which asks for zip 3.1, unzip 6.0, funzip,
 and a build without USE_ZLIB recorded in the notes):
 
 zip 3.1 was never released. SourceForge's project files
@@ -104,7 +105,7 @@ Measured zip 3.1c, glue baseline applied (kept + removed = image):
 
     zip.exe 3.1c   x86  247 + 209 = 456    x64  321 + 205 = 526
 
-zip 3.1a and 3.1b (second pass for #23, so that every published 3.1 state is
+zip 3.1a and 3.1b (second pass for #144, so that every published 3.1 state is
 in the corpus): `infozip_zip_3.1a` / `infozip_zip_3.1b` from SourceForge's
 unreleased Betas/Zip betas/zip31a.zip (sha256 b68a8d1b..., 1380316 bytes) and
 zip31b.zip (sha256 44e931c1..., 1473394 bytes); both digests equal the ones

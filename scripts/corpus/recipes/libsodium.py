@@ -11,6 +11,7 @@ here where checking a signature is not.
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
+from ._vendored import LIBSODIUM as _VENDORED
 
 
 _CONFIGURE = "./configure --host={host} --enable-shared --disable-static"
@@ -33,6 +34,7 @@ RECIPES = {
                             component="libsodium-26.dll")],
         toolchains=["mingw_x86", "mingw_x64"],
         build_flags="-O3 (upstream default)",
+        vendored_components=_VENDORED["1.0.20", "mingw"],
     ),
     # Enormous installed base; the version most often found statically linked.
     "libsodium_1.0.18": Recipe(
@@ -59,6 +61,7 @@ RECIPES = {
                             component="libsodium-23.dll")],
         toolchains=["mingw_x86", "mingw_x64"],
         build_flags="-O3 (upstream default)",
+        vendored_components=_VENDORED["1.0.18", "mingw"],
         requires=["autoconf", "automake", "libtoolize"],
     ),
 }

@@ -135,8 +135,8 @@ _SHA256 = {
     "1.10.4": "d6d2f835a79711ceba54b53d1081d388d24fb0341d79a268a6557e12908a90a0",
     "1.11.3": "2c6d562e894b2b06eefbc427d12d51ee9d3e50e90012ad6596b4cb3e421a95f2",
     # Measured and left out as near-duplicates (1.10.3 vs 1.10.4 99.2% MinGW,
-    # 1.8.5 vs 1.8.14 95.8%), carried since the final sweep, which commits
-    # every image whose PicHash set is not identical to an existing one.
+    # 1.8.5 vs 1.8.14 95.8%). The final sweep registered recipes for both,
+    # but data/libgcrypt carries no image of either.
     # .sig verified: 1.10.3 good signatures by Werner Koch (dist signing
     # 2020) and Niibe Yutaka; 1.8.5 by Werner Koch (dist sig) and NIIBE Yutaka
     # with their expired RSA keys from keyserver.ubuntu.com.

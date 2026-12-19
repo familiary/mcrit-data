@@ -161,7 +161,7 @@
     "is_blob": false,
     "license": "MIT",
     "mcrit": "data/cmp/x64/mcrit/cmp_10_msvc143_x64_cmp.dll.mcrit",
-    "notes": "The same two tags as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
+    "notes": "The same tag as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
     "num_functions": 171,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -317,7 +317,7 @@
     "is_blob": false,
     "license": "MIT",
     "mcrit": "data/cmp/x86/mcrit/cmp_10_msvc143_x86_cmp.dll.mcrit",
-    "notes": "The same two tags as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
+    "notes": "The same tag as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
     "num_functions": 194,
     "removed_runtime_functions": [
       "DllMain",
@@ -618,7 +618,7 @@
     "is_blob": false,
     "license": "MIT",
     "mcrit": "data/cmp/x64/mcrit/cmp_17_msvc143_x64_cmp.dll.mcrit",
-    "notes": "The same two tags as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
+    "notes": "The same tag as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
     "num_functions": 185,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -774,7 +774,7 @@
     "is_blob": false,
     "license": "MIT",
     "mcrit": "data/cmp/x86/mcrit/cmp_17_msvc143_x86_cmp.dll.mcrit",
-    "notes": "The same two tags as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
+    "notes": "The same tag as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
     "num_functions": 211,
     "removed_runtime_functions": [
       "DllMain",
@@ -1075,7 +1075,7 @@
     "is_blob": false,
     "license": "MIT",
     "mcrit": "data/cmp/x64/mcrit/cmp_18_msvc143_x64_cmp.dll.mcrit",
-    "notes": "The same two tags as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
+    "notes": "The same tag as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
     "num_functions": 185,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -1231,7 +1231,7 @@
     "is_blob": false,
     "license": "MIT",
     "mcrit": "data/cmp/x86/mcrit/cmp_18_msvc143_x86_cmp.dll.mcrit",
-    "notes": "The same two tags as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
+    "notes": "The same tag as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
     "num_functions": 211,
     "removed_runtime_functions": [
       "DllMain",
@@ -1532,7 +1532,7 @@
     "is_blob": false,
     "license": "MIT",
     "mcrit": "data/cmp/x64/mcrit/cmp_19_msvc143_x64_cmp.dll.mcrit",
-    "notes": "The same two tags as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
+    "notes": "The same tag as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
     "num_functions": 186,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -1688,7 +1688,7 @@
     "is_blob": false,
     "license": "MIT",
     "mcrit": "data/cmp/x86/mcrit/cmp_19_msvc143_x86_cmp.dll.mcrit",
-    "notes": "The same two tags as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
+    "notes": "The same tag as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
     "num_functions": 212,
     "removed_runtime_functions": [
       "DllMain",
@@ -1989,7 +1989,7 @@
     "is_blob": false,
     "license": "MIT",
     "mcrit": "data/cmp/x64/mcrit/cmp_1_msvc143_x64_cmp.dll.mcrit",
-    "notes": "The same two tags as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
+    "notes": "The same tag as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
     "num_functions": 132,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -2145,7 +2145,7 @@
     "is_blob": false,
     "license": "MIT",
     "mcrit": "data/cmp/x86/mcrit/cmp_1_msvc143_x86_cmp.dll.mcrit",
-    "notes": "The same two tags as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
+    "notes": "The same tag as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
     "num_functions": 141,
     "removed_runtime_functions": [
       "DllMain",
@@ -2446,7 +2446,7 @@
     "is_blob": false,
     "license": "MIT",
     "mcrit": "data/cmp/x64/mcrit/cmp_20_msvc143_x64_cmp.dll.mcrit",
-    "notes": "The same two tags as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
+    "notes": "The same tag as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
     "num_functions": 189,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -2602,7 +2602,7 @@
     "is_blob": false,
     "license": "MIT",
     "mcrit": "data/cmp/x86/mcrit/cmp_20_msvc143_x86_cmp.dll.mcrit",
-    "notes": "The same two tags as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
+    "notes": "The same tag as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
     "num_functions": 213,
     "removed_runtime_functions": [
       "DllMain",
@@ -2903,7 +2903,7 @@
     "is_blob": false,
     "license": "MIT",
     "mcrit": "data/cmp/x64/mcrit/cmp_3_msvc143_x64_cmp.dll.mcrit",
-    "notes": "The same two tags as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
+    "notes": "The same tag as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
     "num_functions": 132,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -3059,7 +3059,7 @@
     "is_blob": false,
     "license": "MIT",
     "mcrit": "data/cmp/x86/mcrit/cmp_3_msvc143_x86_cmp.dll.mcrit",
-    "notes": "The same two tags as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
+    "notes": "The same tag as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
     "num_functions": 142,
     "removed_runtime_functions": [
       "DllMain",
@@ -3360,7 +3360,7 @@
     "is_blob": false,
     "license": "MIT",
     "mcrit": "data/cmp/x64/mcrit/cmp_5_msvc143_x64_cmp.dll.mcrit",
-    "notes": "The same two tags as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
+    "notes": "The same tag as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
     "num_functions": 173,
     "removed_runtime_functions": [
       "DisableThreadLibraryCalls",
@@ -3516,7 +3516,7 @@
     "is_blob": false,
     "license": "MIT",
     "mcrit": "data/cmp/x86/mcrit/cmp_5_msvc143_x86_cmp.dll.mcrit",
-    "notes": "The same two tags as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
+    "notes": "The same tag as the MinGW recipe, so the artefacts can be compared directly. Upstream is unpatched; the export table is generated at build time from the compiled object because cmp.h has no export macro. Built against the DLL runtime, so the MSVC C runtime is imported rather than linked in and stays attributed to data/MSVC.",
     "num_functions": 194,
     "removed_runtime_functions": [
       "DllMain",

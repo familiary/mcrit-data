@@ -80,7 +80,7 @@ Measurements (first Windows run, cl 19.44, all four tags green on both legs).
   re-import against it (run 42341850811) moved them to the removed side, which
   is why the 2.0 counts above are the re-imported ones.
 
-1.9.20150206, added for the 1.9.x window of r0ny123/mcrit-data#62 (see
+1.9.20150206, added for the 1.9.x window of #183 (see
 miniupnpc.py: the only 1.9 git tag does not tell the snapshots apart, so this
 is built from the dated release tarball miniupnpc-1.9.20150206.tar.gz, sha256
 230d3ad5...). The tarball has no ``miniupnpc/`` level, so every step runs in

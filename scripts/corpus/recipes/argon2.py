@@ -17,7 +17,7 @@ only matched exactly by this family.
 
 Decisions, each measured on the 20190702 tree:
 
-* **opt, not ref.** The Makefile picks ``src/opt.c`` (SSE2/SSSE3/AVX
+* **opt is the default.** The Makefile picks ``src/opt.c`` (SSE2/SSSE3/AVX
   intrinsics) when ``$(CC) -march=$(OPTTARGET) src/opt.c`` compiles, and falls
   back to the portable ``src/ref.c`` otherwise. Anything built with the
   stock ``make`` or from the upstream ``vs2015`` project on an x86 machine
@@ -37,24 +37,27 @@ Decisions, each measured on the 20190702 tree:
   the MinGW branch's own values from the same Makefile. No source is patched.
   Without ``A2_VISCTL`` every ``ARGON2_PUBLIC`` symbol is exported, which is
   also what the upstream Windows build does.
-* **opt and ref are one build, not two, because they barely differ.** Both
-  were built per architecture and the PicHashes of their functions of ten
-  instructions or more compared: 54 of 56 match on x86 and 51 of 53 on x64
-  (x86 ref was built with ``-march=pentium4`` as well - without it the
-  fallback gets i686 code generation and only 4 of 57 match, a tuning
-  difference and not a source one). The two that differ are ``fill_block``
-  and ``fill_segment`` and nothing else, so a second family-version would
-  duplicate 95% of the first. Binaries that vendor only the portable fill
-  (RandomX ships its own ``argon2_ref.c``) still match on everything else.
+* **The first revision built opt and ref as one, because they barely
+  differ.** Both were built per architecture and the PicHashes of their
+  functions of ten instructions or more compared: 54 of 56 match on x86 and
+  51 of 53 on x64 (x86 ref was built with ``-march=pentium4`` as well -
+  without it the fallback gets i686 code generation and only 4 of 57 match, a
+  tuning difference and not a source one). The two that differ are
+  ``fill_block`` and ``fill_segment`` and nothing else. The second pass below
+  commits ref.c anyway, as ``20190702-ref``, built the way the Makefile builds
+  it, with no ``-march``. On x86 that image shares only 3 of 56 hashes with
+  opt.c.
 * Threads stay on: ``thread.c`` uses native ``_beginthreadex`` under
   ``_WIN32``, so no pthread DLL is dragged in.
 
 Function counts (SMDA 5.0.2), partitioning each image exactly. x86: 113 =
-53 compiler/CRT removed by the baseline + 60 kept, of which 59 are Argon2
-code (56 of ten instructions or more) and 1 is the unnamed ``___chkstk``
-probe. x64: 126 = 53 removed + 73 kept, of which 59 are Argon2 code, 13 are
-unnamed one-instruction import jump stubs and 1 is the unnamed
-``___chkstk_ms``. The baseline matches on symbol name as well as PicHash,
+54 compiler/CRT removed by the baseline + 59 kept, of which 58 are Argon2
+code (56 PicHashes of ten instructions or more) and 1 is the unnamed
+``___chkstk`` probe. x64: 126 = 54 removed + 72 kept, of which 58 are Argon2
+code, 13 are unnamed one-instruction import jump stubs and 1 is the unnamed
+``___chkstk_ms``. (The images were committed with 53 removed. The 54th is
+msvcrt's one-instruction ``sprintf`` import thunk, which the baseline already
+matched and ``refilter`` removed afterwards.) The baseline matches on symbol name as well as PicHash,
 and these 15-instruction stack probes carry no symbol, so they survive it;
 they are libgcc code, not Argon2, and are left in rather than patched around.
 
@@ -97,16 +100,19 @@ carries Argon2i and Argon2id and no Argon2d (no ``argon2d``-named function in
 any of the eight images; this image has ``argon2d_ctx``, ``argon2d_hash_raw``,
 ``argon2d_hash_encoded``, ``argon2d_verify`` and ``argon2d_verify_ctx``).
 
-The libsodium provenance note that issue 35 asks for is still owed, and
-cannot be written from here: data/libsodium lives on main and this branch's
-sparse tree does not hold it. What it should say, from the numbers above:
+The libsodium provenance note that issue 35 asks for now exists: the
+libsodium records carry these files under ``vendored_components`` (declared
+in recipes/_vendored.py). The findings behind it, from the numbers above:
 libsodium vendors a restructured Argon2 (crypto_pwhash/argon2/, derived from
 P-H-C/phc-winner-argon2 with run-time dispatched fill functions, BLAKE2b
 shared with generichash and Argon2d removed), 57 to 70 Argon2-named functions
 per image (14 to 28 of ten instructions or more), and none of them matches this
 family's MinGW images by PicHash. (The
-BLAKE2b reference code in libsodium has its own provenance record on the
-BLAKE2 branch.)
+BLAKE2b reference code in libsodium has its own record there too.)
+
+This family's own BLAKE2b (src/blake2/blake2b.c, and RandomX's copy of it)
+is declared the same way, on these recipes: it is why ``validate --deep``
+lists blake2b_increment_counter under argon2, BLAKE2 and EquiX.
 
 The Argon2d-subset question. RandomX vendors only the Argon2d addressing path
 (tevador/RandomX, commit 6fe0e390acc28a50bfe7f59603c2a6effae4a7cd:
@@ -115,8 +121,9 @@ blake2/blake2b.c, public names prefixed ``randomx_``), which is why issue 35 is
 a prerequisite of the RandomX and XMRig issues. Built here only to measure,
 with MinGW GCC 13 at -O3 (``-march=x86-64`` / ``pentium4``, ``-mssse3`` and
 ``-mavx2`` on the two SIMD units), linked as a DLL with unresolved RandomX
-symbols ignored, and not committed as data because it is RandomX's code and
-belongs to that family: x64 33 kept + 52 removed = 85 (21 of ten instructions
+symbols ignored. The first revision did not commit it, on the grounds that it
+is RandomX's code. The second pass below commits it as ``randomx-6fe0e39``:
+x64 33 kept + 52 removed = 85 (21 of ten instructions
 or more), x86 24 + 52 = 76 (22). Against this family's images, 5 PicHashes
 match on each architecture: ``randomx_argon2_index_alpha`` (``index_alpha``),
 ``blake2b_compress``, ``randomx_blake2b_init_param`` (``blake2b_init_param``),
@@ -130,13 +137,14 @@ is a different code shape from the reference's generic ``fill_segment``, which
 handles Argon2d, Argon2i and Argon2id in one function; only the BLAKE2b parts
 and the address computation are shared. It shares nothing with libsodium
 beyond ``___chkstk`` (0 hashes of ten instructions or more in the eight
-images). A build of the RandomX subset belongs to that family's recipe.
+images).
 
 Second pass: the two builds above that were measured and not committed are
 now versions of their own (kept + removed = total, no exclusions;
 ten-instruction PicHashes in brackets). ``20190702-ref`` (OPTTARGET=none, so
 the Makefile's own opt.c test fails, ref.c is compiled and no -march is
-passed): x86 60 + 54 = 114 (56), x64 73 + 53 = 126 (53). On x64 it shares 51
+passed): x86 59 + 55 = 114 (56), x64 72 + 54 = 126 (53), after the same
+``sprintf`` thunk was refiltered as in the opt.c image. On x64 it shares 51
 of 53 hashes with the opt.c image (fill_block and fill_segment differ); on
 x86 only 3 of 56, because without -march=pentium4 the whole library is
 compiled for GCC's default i686 target rather than SSE2. (The earlier
@@ -149,6 +157,7 @@ blake2b_update, ___chkstk).
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
+from ._vendored import argon2_blake2b
 
 
 _MAKE = ("make libargon2.dll ARGON2_VERSION=20190702 CC={cc} OPTTARGET={opttarget} "
@@ -186,13 +195,15 @@ RECIPES = {
               "image (14 to 28 of ten instructions or more: argon2_ctx, "
               "argon2_fill_*, argon2_encode_string, blake2b_long, ...) and "
               "no Argon2d. "
-              "RandomX's Argon2d subset (randomx_argon2_*, measured, not "
-              "committed) shares 5 hashes with this image: index_alpha, "
+              "RandomX's Argon2d subset (randomx_argon2_*, committed as "
+              "version randomx-6fe0e39) shares 5 hashes with this image: index_alpha, "
               "blake2b_compress, blake2b_init_param, blake2b_update and "
               "___chkstk; the fill, initialize and validate functions "
-              "differ. The libsodium provenance note is still owed.",
+              "differ. libsodium's provenance records its Argon2 copy "
+              "under vendored_components.",
         build_flags="-O3 -std=c89 -g -march=x86-64 (x64) / -march=pentium4 (x86), "
                     "src/opt.c (Makefile default)",
+        vendored_components=argon2_blake2b("mingw"),
     ),
 }
 
@@ -203,8 +214,10 @@ RECIPES = {
 # ref.c instead of opt.c: OPTTARGET=none, for which the Makefile's own
 # OPTTEST (does src/opt.c compile with -march=$(OPTTARGET)?) fails, so it
 # selects src/ref.c and adds no -march: upstream's portable
-# reference fill (54 of 56 x86 and 51 of 53 x64 hashes of ten instructions
-# or more shared with the opt.c image; fill_block and fill_segment differ).
+# reference fill. It shares 51 of 53 x64 hashes of ten instructions or more
+# with the opt.c image (fill_block and fill_segment differ). On x86 it shares
+# 3 of 56, because without -march=pentium4 GCC targets i686; see the
+# docstring.
 RECIPES["argon2_20190702-ref"] = Recipe(
     family="argon2",
     version="20190702-ref",
@@ -218,6 +231,7 @@ RECIPES["argon2_20190702-ref"] = Recipe(
     artifacts=[Artifact(path="libargon2.dll", component="libargon2.dll")],
     toolchains=["mingw_x86", "mingw_x64"],
     build_flags="-O3 -std=c89 -g, src/ref.c (OPTTARGET=none: the Makefile's opt.c test fails and it selects ref.c, no -march)",
+    vendored_components=argon2_blake2b("mingw"),
     notes="Reference Argon2 at the same tag, built with "
           "OPTTARGET=none, for which the Makefile's own opt.c test fails, "
           "so it compiles the portable src/ref.c fill instead of the SSE2 "
@@ -255,6 +269,7 @@ RECIPES["argon2_randomx-6fe0e39"] = Recipe(
     artifacts=[Artifact(path="randomx-argon2.dll",
                         component="randomx-argon2.dll")],
     toolchains=["mingw_x86", "mingw_x64"],
+    vendored_components=argon2_blake2b("mingw", randomx=True),
     build_flags="-O3 -march=x86-64 (x64) / -march=pentium4 (x86); -mssse3 "
                 "on argon2_ssse3.c, -mavx2 on argon2_avx2.c; the five Argon2 "
                 "files of RandomX linked into one DLL",

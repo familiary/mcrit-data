@@ -8,7 +8,7 @@
     "family": "EquiX",
     "generated": "2026-11-10",
     "is_blob": false,
-    "license": "See upstream source",
+    "license": "LGPL-3.0-only",
     "mcrit": "data/EquiX/x64/mcrit/EquiX_tevador-fb00f15_msvc143_x64_equix-hashx.dll.mcrit",
     "notes": "Compiled from upstream tevador/equix at fb00f156 with the HashX submodule at bba97f9 (the pins of the tracker issue), the same 14 translation units and HASHX_SIZE=8 as upstream's CMakeLists.txt and Tor use; upstream source is unchanged. MSVC's intrinsics header is force-included with corrected architecture-test macros for program_exec.c.",
     "num_functions": 88,
@@ -80,6 +80,15 @@
     },
     "toolchain": "msvc143_x64",
     "upstream": "https://github.com/tevador/equix",
+    "vendored_components": [
+      {
+        "name": "BLAKE2b (HashX's blake2.c, the Argon2 reference package's BLAKE2b used under CC0, derived from the BLAKE2 reference implementation)",
+        "notes": "Measured on this image: blake2b_init0 (17 instructions), hashx_blake2b_init_param (48) and hashx_blake2b_update (76) share a PicHash with the msvc143 x64 images of data/argon2; no function of 10+ instructions shares one with data/BLAKE2.",
+        "source_path": "hashx/src/blake2.c",
+        "source_sha256": "7b84153c8a78fab4d559007ef1613e6f42a105d719ae0ee91f73348504e5b667",
+        "upstream": "https://github.com/BLAKE2/BLAKE2"
+      }
+    ],
     "version": "tevador-fb00f15"
   },
   "EquiX_tevador-fb00f15_msvc143_x86_equix-hashx.dll": {
@@ -91,7 +100,7 @@
     "family": "EquiX",
     "generated": "2026-11-10",
     "is_blob": false,
-    "license": "See upstream source",
+    "license": "LGPL-3.0-only",
     "mcrit": "data/EquiX/x86/mcrit/EquiX_tevador-fb00f15_msvc143_x86_equix-hashx.dll.mcrit",
     "notes": "Compiled from upstream tevador/equix at fb00f156 with the HashX submodule at bba97f9 (the pins of the tracker issue), the same 14 translation units and HASHX_SIZE=8 as upstream's CMakeLists.txt and Tor use; upstream source is unchanged. MSVC's intrinsics header is force-included with corrected architecture-test macros for program_exec.c.",
     "num_functions": 87,
@@ -148,6 +157,15 @@
     },
     "toolchain": "msvc143_x86",
     "upstream": "https://github.com/tevador/equix",
+    "vendored_components": [
+      {
+        "name": "BLAKE2b (HashX's blake2.c, the Argon2 reference package's BLAKE2b used under CC0, derived from the BLAKE2 reference implementation)",
+        "notes": "Measured on this image: blake2b_increment_counter (22 instructions) and rotr64 (18) share a PicHash with the msvc143 x86 images of data/BLAKE2 and data/argon2, and blake2b_init0 (17), hashx_blake2b_init_param (63) and hashx_blake2b_update (98) with those of data/argon2.",
+        "source_path": "hashx/src/blake2.c",
+        "source_sha256": "7b84153c8a78fab4d559007ef1613e6f42a105d719ae0ee91f73348504e5b667",
+        "upstream": "https://github.com/BLAKE2/BLAKE2"
+      }
+    ],
     "version": "tevador-fb00f15"
   },
   "EquiX_tor-0.4.8.25_gcc14_x64_equix-hashx.so": {
@@ -159,7 +177,7 @@
     "family": "EquiX",
     "generated": "2026-11-06",
     "is_blob": false,
-    "license": "See upstream source",
+    "license": "LGPL-3.0-only",
     "mcrit": "data/EquiX/x64/mcrit/EquiX_tor-0.4.8.25_gcc14_x64_equix-hashx.so.mcrit",
     "notes": "Compiled from Tor 0.4.8.25's vendored HashX and Equi-X C sources with the consumer's eight-byte HashX output size. Only the C translation units in src/ext/include.am are included; upstream source is unchanged. MSVC's intrinsics header is force-included with corrected architecture-test macros for program_exec.c, avoiding its x64 parse error without changing the source.",
     "num_functions": 50,
@@ -180,6 +198,15 @@
     },
     "toolchain": "gcc14_x64",
     "upstream": "https://github.com/tevador/equix",
+    "vendored_components": [
+      {
+        "name": "BLAKE2b (HashX's blake2.c, the Argon2 reference package's BLAKE2b used under CC0, derived from the BLAKE2 reference implementation)",
+        "notes": "Measured on this image: blake2b_compress (1653 instructions) shares a PicHash with BLAKE2_2023-02-12-ref_gcc14_x64_blake2-ref.so, and nothing else of 10+ instructions with data/BLAKE2 or data/argon2.",
+        "source_path": "src/ext/equix/hashx/src/blake2.c",
+        "source_sha256": "d08af54bac5db5d48adc792d5483a9c43e843cadada23736eed8470da1787250",
+        "upstream": "https://github.com/BLAKE2/BLAKE2"
+      }
+    ],
     "version": "tor-0.4.8.25"
   },
   "EquiX_tor-0.4.8.25_gcc14_x86_equix-hashx.so": {
@@ -191,7 +218,7 @@
     "family": "EquiX",
     "generated": "2026-11-06",
     "is_blob": false,
-    "license": "See upstream source",
+    "license": "LGPL-3.0-only",
     "mcrit": "data/EquiX/x86/mcrit/EquiX_tor-0.4.8.25_gcc14_x86_equix-hashx.so.mcrit",
     "notes": "Compiled from Tor 0.4.8.25's vendored HashX and Equi-X C sources with the consumer's eight-byte HashX output size. Only the C translation units in src/ext/include.am are included; upstream source is unchanged. MSVC's intrinsics header is force-included with corrected architecture-test macros for program_exec.c, avoiding its x64 parse error without changing the source.",
     "num_functions": 67,
@@ -214,6 +241,15 @@
     },
     "toolchain": "gcc14_x86",
     "upstream": "https://github.com/tevador/equix",
+    "vendored_components": [
+      {
+        "name": "BLAKE2b (HashX's blake2.c, the Argon2 reference package's BLAKE2b used under CC0, derived from the BLAKE2 reference implementation)",
+        "notes": "Measured on this image: blake2b_compress (5705 instructions) shares a PicHash with BLAKE2_2023-02-12-ref_gcc14_x86_blake2-ref.so, and nothing else of 10+ instructions with data/BLAKE2 or data/argon2.",
+        "source_path": "src/ext/equix/hashx/src/blake2.c",
+        "source_sha256": "d08af54bac5db5d48adc792d5483a9c43e843cadada23736eed8470da1787250",
+        "upstream": "https://github.com/BLAKE2/BLAKE2"
+      }
+    ],
     "version": "tor-0.4.8.25"
   },
   "EquiX_tor-0.4.8.25_mingw13_x64_equix-hashx.dll": {
@@ -225,7 +261,7 @@
     "family": "EquiX",
     "generated": "2026-11-06",
     "is_blob": false,
-    "license": "See upstream source",
+    "license": "LGPL-3.0-only",
     "mcrit": "data/EquiX/x64/mcrit/EquiX_tor-0.4.8.25_mingw13_x64_equix-hashx.dll.mcrit",
     "notes": "Compiled from Tor 0.4.8.25's vendored HashX and Equi-X C sources with the consumer's eight-byte HashX output size. Only the C translation units in src/ext/include.am are included; upstream source is unchanged. MSVC's intrinsics header is force-included with corrected architecture-test macros for program_exec.c, avoiding its x64 parse error without changing the source.",
     "num_functions": 48,
@@ -349,6 +385,15 @@
     },
     "toolchain": "mingw13_x64",
     "upstream": "https://github.com/tevador/equix",
+    "vendored_components": [
+      {
+        "name": "BLAKE2b (HashX's blake2.c, the Argon2 reference package's BLAKE2b used under CC0, derived from the BLAKE2 reference implementation)",
+        "notes": "Measured on this image: blake2b_compress (1682 instructions) shares a PicHash with BLAKE2_2023-02-12-ref_mingw13_x64_blake2-ref.dll; the only other hash shared with data/BLAKE2 or data/argon2 is the unnamed 15-instruction MinGW-w64 runtime routine that every MinGW image compared carries.",
+        "source_path": "src/ext/equix/hashx/src/blake2.c",
+        "source_sha256": "d08af54bac5db5d48adc792d5483a9c43e843cadada23736eed8470da1787250",
+        "upstream": "https://github.com/BLAKE2/BLAKE2"
+      }
+    ],
     "version": "tor-0.4.8.25"
   },
   "EquiX_tor-0.4.8.25_mingw13_x86_equix-hashx.dll": {
@@ -360,7 +405,7 @@
     "family": "EquiX",
     "generated": "2026-11-06",
     "is_blob": false,
-    "license": "See upstream source",
+    "license": "LGPL-3.0-only",
     "mcrit": "data/EquiX/x86/mcrit/EquiX_tor-0.4.8.25_mingw13_x86_equix-hashx.dll.mcrit",
     "notes": "Compiled from Tor 0.4.8.25's vendored HashX and Equi-X C sources with the consumer's eight-byte HashX output size. Only the C translation units in src/ext/include.am are included; upstream source is unchanged. MSVC's intrinsics header is force-included with corrected architecture-test macros for program_exec.c, avoiding its x64 parse error without changing the source.",
     "num_functions": 36,
@@ -490,6 +535,15 @@
     },
     "toolchain": "mingw13_x86",
     "upstream": "https://github.com/tevador/equix",
+    "vendored_components": [
+      {
+        "name": "BLAKE2b (HashX's blake2.c, the Argon2 reference package's BLAKE2b used under CC0, derived from the BLAKE2 reference implementation)",
+        "notes": "Measured on this image: _blake2b_compress (5251 instructions) shares a PicHash with BLAKE2_2023-02-12-ref_mingw13_x86_blake2-ref.dll; the only other hash shared with data/BLAKE2 or data/argon2 is the unnamed 15-instruction MinGW-w64 runtime routine that every MinGW image compared carries.",
+        "source_path": "src/ext/equix/hashx/src/blake2.c",
+        "source_sha256": "d08af54bac5db5d48adc792d5483a9c43e843cadada23736eed8470da1787250",
+        "upstream": "https://github.com/BLAKE2/BLAKE2"
+      }
+    ],
     "version": "tor-0.4.8.25"
   },
   "EquiX_tor-0.4.8.25_msvc143_x64_equix-hashx.dll": {
@@ -501,7 +555,7 @@
     "family": "EquiX",
     "generated": "2026-11-07",
     "is_blob": false,
-    "license": "See upstream source",
+    "license": "LGPL-3.0-only",
     "mcrit": "data/EquiX/x64/mcrit/EquiX_tor-0.4.8.25_msvc143_x64_equix-hashx.dll.mcrit",
     "notes": "Compiled from Tor 0.4.8.25's vendored HashX and Equi-X C sources with the consumer's eight-byte HashX output size. Only the C translation units in src/ext/include.am are included; upstream source is unchanged. MSVC's intrinsics header is force-included with corrected architecture-test macros for program_exec.c, avoiding its x64 parse error without changing the source.",
     "num_functions": 88,
@@ -567,6 +621,15 @@
     },
     "toolchain": "msvc143_x64",
     "upstream": "https://github.com/tevador/equix",
+    "vendored_components": [
+      {
+        "name": "BLAKE2b (HashX's blake2.c, the Argon2 reference package's BLAKE2b used under CC0, derived from the BLAKE2 reference implementation)",
+        "notes": "Measured on this image: blake2b_init0 (17 instructions), hashx_blake2b_init_param (48) and hashx_blake2b_update (76) share a PicHash with the msvc143 x64 images of data/argon2; no function of 10+ instructions shares one with data/BLAKE2.",
+        "source_path": "src/ext/equix/hashx/src/blake2.c",
+        "source_sha256": "d08af54bac5db5d48adc792d5483a9c43e843cadada23736eed8470da1787250",
+        "upstream": "https://github.com/BLAKE2/BLAKE2"
+      }
+    ],
     "version": "tor-0.4.8.25"
   },
   "EquiX_tor-0.4.8.25_msvc143_x86_equix-hashx.dll": {
@@ -578,7 +641,7 @@
     "family": "EquiX",
     "generated": "2026-11-07",
     "is_blob": false,
-    "license": "See upstream source",
+    "license": "LGPL-3.0-only",
     "mcrit": "data/EquiX/x86/mcrit/EquiX_tor-0.4.8.25_msvc143_x86_equix-hashx.dll.mcrit",
     "notes": "Compiled from Tor 0.4.8.25's vendored HashX and Equi-X C sources with the consumer's eight-byte HashX output size. Only the C translation units in src/ext/include.am are included; upstream source is unchanged. MSVC's intrinsics header is force-included with corrected architecture-test macros for program_exec.c, avoiding its x64 parse error without changing the source.",
     "num_functions": 87,
@@ -638,6 +701,15 @@
     },
     "toolchain": "msvc143_x86",
     "upstream": "https://github.com/tevador/equix",
+    "vendored_components": [
+      {
+        "name": "BLAKE2b (HashX's blake2.c, the Argon2 reference package's BLAKE2b used under CC0, derived from the BLAKE2 reference implementation)",
+        "notes": "Measured on this image: blake2b_increment_counter (22 instructions) and rotr64 (18) share a PicHash with the msvc143 x86 images of data/BLAKE2 and data/argon2, and blake2b_init0 (17), hashx_blake2b_init_param (63) and hashx_blake2b_update (98) with those of data/argon2.",
+        "source_path": "src/ext/equix/hashx/src/blake2.c",
+        "source_sha256": "d08af54bac5db5d48adc792d5483a9c43e843cadada23736eed8470da1787250",
+        "upstream": "https://github.com/BLAKE2/BLAKE2"
+      }
+    ],
     "version": "tor-0.4.8.25"
   }
 }

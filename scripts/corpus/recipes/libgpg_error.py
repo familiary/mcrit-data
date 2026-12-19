@@ -18,8 +18,9 @@ sha256 pinned here is of the verified file. 1.61 (2026-05-07) is the newest
 release; 1.35 (2018) is what the 1.8.x libgcrypt line was shipped with
 (Debian 10, RHEL 8 and Ubuntu 20.04 carry 1.31-1.37).
 
-Why these two and not three. 1.47 (Debian 12 / Ubuntu 24.04) was built and
-measured, then dropped. PicHash overlap of the functions with 10 or more
+Why the first revision built two and not three. 1.47 (Debian 12 / Ubuntu
+24.04) was built and measured, then dropped. Its MinGW images were committed
+later, in the final sweep; data/libgpg-error has no ELF image of 1.47. PicHash overlap of the functions with 10 or more
 instructions between releases, per artefact:
 
     x64 MinGW   1.35 vs 1.47 54%    1.47 vs 1.61 80%    1.35 vs 1.61 47%
@@ -90,12 +91,18 @@ Measured on the artefacts (kept + removed = every function in the image; the
 removed count is the compiler runtime the baseline recognised):
 
     1.35  x86 ELF 595 + 5 = 600      x64 ELF 577 + 5 = 582
-          x86 PE  430 + 138 = 568    x64 PE  500 + 135 = 635
+          x86 PE  429 + 139 = 568    x64 PE  499 + 136 = 635
     1.61  x86 ELF 712 + 5 = 717      x64 ELF 706 + 5 = 711
-          x86 PE  579 + 138 = 717    x64 PE  666 + 136 = 802
+          x86 PE  578 + 139 = 717    x64 PE  665 + 137 = 802
 
 Glue the baseline left in, by name and PicHash (hex, instructions in
-brackets). None on the PE legs: DllMain and module_init are libgpg-error's own.
+brackets). None on the PE legs now: DllMain and module_init are
+libgpg-error's own. Until familiary/mcrit-data#122 the PE legs, 1.47
+included, also carried mingw-w64's inline snprintf as the clone
+_snprintf.constprop.0 (x86, 11 instructions) / snprintf.constprop.0 (x64, 8).
+A MinGW probe now emits that body, and refilter removed one function from
+each PE image, which is why the PE rows above count one more removed than
+they were committed with.
 The ELF legs carry the usual crtstuff residue, which the README describes: on
 x64 only atexit a8772f94e5724ae8 (4), in both versions; on x86, for 1.35 and
 1.61 respectively, _init 62ef7ee7150fb913 / 2cfe743671a68604 (11),
@@ -117,9 +124,10 @@ _BASE = "https://gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-%s.tar.bz2"
 _SHA256 = {
     "1.35": "cbd5ee62a8a8c88d48c158fff4fc9ead4132aacd1b4a56eb791f9f997d07e067",
     "1.61": "7a85413f2bc354f4f8aa832b718af122e48965e9e0eb9012ee659c13c6385c93",
-    # 1.47 was measured and left out (80% / 77% overlap with 1.61); it is
-    # carried since the final sweep, which commits every image whose PicHash
-    # set is not identical to an existing one. .sig verified: good signature,
+    # 1.47 was measured and left out (80% / 77% overlap with 1.61). Its
+    # MinGW images are carried since the final sweep, which commits every
+    # image whose PicHash set is not identical to an existing one; there is
+    # no committed ELF image of it. .sig verified: good signature,
     # Werner Koch (dist signing 2020).
     "1.47": "9e3c670966b96ecc746c28c2c419541e3bcb787d1a73930f5e5f5e1bcbbb9bdb",
 }

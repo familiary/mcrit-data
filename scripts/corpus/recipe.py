@@ -80,6 +80,58 @@ class Artifact:
 
 
 @dataclass
+class VendoredComponent:
+    """Third-party code compiled into a family's artefacts under its name.
+
+    Some projects carry another project's source in their own tree - libsodium
+    ships the BLAKE2b reference and the Argon2 reference, OpenSSL and 7-Zip
+    derived BLAKE2 code, argon2 and EquiX a copy of BLAKE2b - and nothing in a
+    report says so: every function is filed under the host family. A
+    declaration here is written into each matching provenance entry as
+    ``vendored_components``, so a reader who finds the same body under two
+    families can see that it was put there on purpose.
+
+    It lives on the recipe rather than only in data/, because provenance is
+    rewritten from the recipe on every build (package.write_provenance
+    replaces whole entries) and refresh_provenance.py re-derives it, so a
+    record kept anywhere else is silently lost on the next rebuild.
+
+    ``source_path`` is relative to the source root and ``source_sha256`` is
+    the digest of that file in the pinned source; the pipeline checks it
+    against the tree it built, so a declaration cannot outlive the file it
+    describes. ``notes`` is what is written for every artefact;
+    ``notes_by_arch`` ("x86"/"x64") replaces it for one architecture, for a
+    measurement that was taken on each image separately. ``components``
+    limits the declaration to artefacts with those component names (OpenSSL
+    vendors BLAKE2 into libcrypto, not libssl); empty means every artefact.
+    """
+
+    name: str
+    source_path: str
+    source_sha256: str
+    upstream: str
+    notes: str = ""
+    notes_by_arch: Dict[str, str] = field(default_factory=dict)
+    components: List[str] = field(default_factory=list)
+
+    def applies_to(self, artifact):
+        return not self.components or artifact.component in self.components
+
+    def provenance(self, arch):
+        """The record written under ``vendored_components`` for one image."""
+        record = {
+            "name": self.name,
+            "source_path": self.source_path,
+            "source_sha256": self.source_sha256,
+            "upstream": self.upstream,
+        }
+        notes = self.notes_by_arch.get(arch, self.notes)
+        if notes:
+            record["notes"] = notes
+        return record
+
+
+@dataclass
 class Recipe:
     """A project/version/toolchain combination to add to the corpus."""
 
@@ -149,6 +201,24 @@ class Recipe:
     # provenance: most upstream build systems set their own flags and ignore
     # the CFLAGS this tooling exports.
     build_flags: str = "upstream default"
+    # Third-party code the source tree carries and the artefacts compile in;
+    # see VendoredComponent.
+    vendored_components: List[VendoredComponent] = field(default_factory=list)
+    # Host tools whose version the build depends on but the recipe does not
+    # install - the compiler is recorded already, an assembler such as nasm
+    # is not - as {name: argv of a command that prints its version}. The
+    # pipeline runs each before building and records the first line it
+    # prints under ``host_tools`` in every entry the build writes. A tool
+    # that cannot report its version fails the build rather than going
+    # unrecorded.
+    host_tools: Dict[str, List[str]] = field(default_factory=dict)
+
+    def vendored_provenance(self, artifact, arch):
+        """``vendored_components`` for one artefact and arch, or None."""
+        records = [component.provenance(arch)
+                   for component in self.vendored_components
+                   if component.applies_to(artifact)]
+        return records or None
 
     def slug(self, toolchain_id, artifact, arch=None):
         """Corpus filename stem, following the data/libzlib naming scheme:

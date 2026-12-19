@@ -1,4 +1,4 @@
-"""cmp - camgunz/cmp, the single-file C MessagePack serializer (backlog #47).
+"""cmp - camgunz/cmp, the single-file C MessagePack serializer (backlog #168).
 
 Compiled into c-toxcore and so into the Crytox ransomware. No coverage exists
 in the corpus under this or any other name (no data/cmp, no MessagePack
@@ -72,15 +72,15 @@ Versions, chosen by measured PicHash overlap of functions of 10+ instructions
 (x86 / x64, share of the first version's sample):
 
   v17 v18 v19 v20   99-100% against each other. v17..v20 differ by 0-4
-                    PicHashes: not worth a second row, so only v20 is kept.
+                    PicHashes, so the first revision kept only v20.
   v10 v20           50 / 46% of v10's 137 / 125, 45 / 41% of v20's 153 / 140
   v5  v10           94%  (v5 and v10 also have the same 365 symbols)
   v1  v3            93%; v1 against v20 only 22-30%, but v1 against v10 78%
 
 v10 is kept as the pre-rewrite representative (v17 added 14 functions and the
 reworked object-reading path) and v20 as the current tag, the one c-toxcore's
-copy descends from. v1, v3, v5 and v17-v19 were built and measured and are not
-committed.
+copy descends from. v1, v3, v5 and v17-v19 were built and measured in the
+first revision and not committed then; the second pass below commits them.
 
 Second pass: the tags the first revision built only to measure are committed
 as versions of their own (kept + removed = total, no exclusions;
@@ -114,7 +114,7 @@ def _cmp(version, git_ref):
     )
 
 
-# The copy c-toxcore actually vendors (backlog #47): third_party/cmp is a
+# The copy c-toxcore actually vendors (backlog #168): third_party/cmp is a
 # submodule of TokTok/cmp, pinned at 52bfcfa, which is the tip of its master
 # (git ls-remote https://github.com/TokTok/cmp.git master ->
 # 52bfcfa17d2eb4322da2037ad625f5575129cece; the prefix is the one recorded by
@@ -174,8 +174,8 @@ RECIPES = {
 # exactly what cmp-O3.dll already records and it would add nothing. Keeping
 # cmp's functions inside libtoxcore.dll itself, at their positions in that
 # image, would need Recipe.exclude_functions to set c-toxcore's own code
-# aside, which this branch's pipeline does not have; that image is the
-# c-toxcore family's, which links cmp separately.
+# aside. That field is in recipe.py, but no recipe here uses it this way, and
+# that image is the c-toxcore family's, which links cmp separately.
 
 
 # The tags the first revision built only to measure and did not commit (v1,

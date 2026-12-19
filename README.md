@@ -323,7 +323,7 @@ The MinGW-w64 rows were built from unmodified upstream release tarballs with `sc
 
 ### argon2<a id='argon2'></a>
 
-The Argon2 password-hashing reference implementation (P-H-C, release 20190702), the code that RandomX and XMRig derive their own Argon2 from. Built from `src/opt.c`, the Makefile's default on x86, at the SSE2 baseline. libsodium bundles its own Argon2 (`data/libsodium`); it is a restructured copy (57 to 70 Argon2-named functions per image, no Argon2d) that shares symbol names but no Argon2 function PicHash with the MinGW images (the only shared hash is an unnamed MinGW runtime routine). The MSVC x64 images do share 4 PicHashes with both MSVC x64 libsodium builds (`load_block`/`store_block` as one hash, `decode_decimal`, `b64_byte_to_char`, `b64_char_to_byte`) and the MSVC x86 images share none, so the two are largely complementary rather than duplicates. The portable `ref.c` differs from `opt.c` in two functions (`fill_block`, `fill_segment`) and is not built separately. The `20190702-ref` rows are the same tag with upstream's portable `ref.c` fill (under MSVC the vs2015 Argon2RefDll project), and the `randomx-6fe0e39` rows are the Argon2d subset tevador/RandomX vendors (names prefixed `randomx_`), built from RandomX's own five files.  
+The Argon2 password-hashing reference implementation (P-H-C, release 20190702), the code that RandomX and XMRig derive their own Argon2 from. Built from `src/opt.c`, the Makefile's default on x86, at the SSE2 baseline. libsodium bundles its own Argon2 (`data/libsodium`); it is a restructured copy (57 to 70 Argon2-named functions per image, no Argon2d) that shares symbol names but no Argon2 function PicHash with the MinGW images (the only shared hash is an unnamed MinGW runtime routine). The MSVC x64 images do share 4 PicHashes with both MSVC x64 libsodium builds (`load_block`/`store_block` as one hash, `decode_decimal`, `b64_byte_to_char`, `b64_char_to_byte`) and the MSVC x86 images share none, so the two are largely complementary rather than duplicates. The `20190702-ref` rows are the same tag with upstream's portable `ref.c` fill (under MSVC the vs2015 Argon2RefDll project), and the `randomx-6fe0e39` rows are the Argon2d subset tevador/RandomX vendors (names prefixed `randomx_`), built from RandomX's own five files.  
 Generated with `scripts/build_corpus.py`; see `data/argon2/provenance.json` for source digests, compiler and flags.
 
 <!-- generated: argon2 -->
@@ -391,6 +391,8 @@ Generated with `scripts/build_corpus.py`; see `data/cmp/provenance.json` for sou
 | cmp | toktok-52bfcfa | MinGW-w64 GCC 13 | [x86 PE](data/cmp/x86/mcrit/cmp_toktok-52bfcfa_mingw13_x86_cmp-O3.dll.mcrit) / [x64 PE](data/cmp/x64/mcrit/cmp_toktok-52bfcfa_mingw13_x64_cmp-O3.dll.mcrit) | [x86 PE](data/cmp/x86/smda/cmp_toktok-52bfcfa_mingw13_x86_cmp-O3.dll.7z) / [x64 PE](data/cmp/x64/smda/cmp_toktok-52bfcfa_mingw13_x64_cmp-O3.dll.7z) |
 | cmp | toktok-52bfcfa | MinGW-w64 GCC 13 | [x86 PE](data/cmp/x86/mcrit/cmp_toktok-52bfcfa_mingw13_x86_cmp.dll.mcrit) / [x64 PE](data/cmp/x64/mcrit/cmp_toktok-52bfcfa_mingw13_x64_cmp.dll.mcrit) | [x86 PE](data/cmp/x86/smda/cmp_toktok-52bfcfa_mingw13_x86_cmp.dll.7z) / [x64 PE](data/cmp/x64/smda/cmp_toktok-52bfcfa_mingw13_x64_cmp.dll.7z) |
 | cmp | toktok-52bfcfa | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/cmp/x86/mcrit/cmp_toktok-52bfcfa_msvc143_x86_cmp.dll.mcrit) / [x64 PE](data/cmp/x64/mcrit/cmp_toktok-52bfcfa_msvc143_x64_cmp.dll.mcrit) | [x86 PE](data/cmp/x86/smda/cmp_toktok-52bfcfa_msvc143_x86_cmp.dll.7z) / [x64 PE](data/cmp/x64/smda/cmp_toktok-52bfcfa_msvc143_x64_cmp.dll.7z) |
+<!-- /generated -->
+
 ### Jansson<a id='jansson'></a>
 
 Jansson is a C library for encoding, decoding and manipulating JSON, widely vendored into C software and shipped by Linux distributions. The 2.14 rows, the release between the two (and the last before the vendored `dtoa.c` of 2.15.0), were added in a second pass on all three toolchains.  
@@ -456,7 +458,7 @@ Generated with `scripts/build_corpus.py`; see `data/libgcrypt/provenance.json` f
 
 ### libgpg-error<a id='libgpg-error'></a>
 
-libgpg-error provides the GnuPG error codes and the gpgrt runtime, and is imported by libgcrypt, GnuPG, libassuan and gpgme. Two versions, 1.35 and 1.61, shared library for MinGW-w64 and Linux (ELF, glibc), x86 and x64. The libgcrypt family links these builds of it.  
+libgpg-error provides the GnuPG error codes and the gpgrt runtime, and is imported by libgcrypt, GnuPG, libassuan and gpgme. Two versions, 1.35 and 1.61, shared library for MinGW-w64 and Linux (ELF, glibc), x86 and x64, and 1.47 for MinGW-w64 only. The libgcrypt family links the 1.35 and 1.61 builds.  
 Generated with `scripts/build_corpus.py`; see `data/libgpg-error/provenance.json` for source digests, compiler and flags.
 
 <!-- generated: libgpg-error -->
@@ -492,8 +494,12 @@ The libsodium 1.0.18 and 1.0.20 source trees also vendor the BLAKE2b reference
 implementation at `src/libsodium/crypto_generichash/blake2b/ref/blake2b-ref.c`
 (SHA-256 `b712bc4f00a81ecec8fef02825506334983fa99e549107dc175ff1f48e3b17f6`).
 That component is recorded for each libsodium artefact under
-`vendored_components`; the standalone BLAKE2 family covers the broader
-reference and SSE implementations.
+`vendored_components`, together with libsodium's copy of the P-H-C Argon2
+reference implementation (`src/libsodium/crypto_pwhash/argon2/`, eight files),
+which is vendored the same way and is what the argon2 family builds
+standalone; the standalone BLAKE2 family covers the broader reference and SSE
+implementations. The records are declared on the recipes
+(`scripts/corpus/recipes/_vendored.py`), so a rebuild writes them again.
 
 <!-- generated: libsodium -->
 | Name     | Version | Compiler | MCRIT | SMDA |
@@ -728,7 +734,7 @@ Generated with `scripts/build_corpus.py`; see `data/wolfSSL/provenance.json` for
 
 ### OpenSSL<a id='openssl'></a>
 
-OpenSSL is the largest body of crypto code in this corpus. The three versions are chosen for architecture rather than recency: 1.1.1 has no provider layer at all and is still by far the most encountered OpenSSL, 3.0 introduced the provider architecture, and 3.5 is the current LTS.  
+OpenSSL is the largest body of crypto code in this corpus. The three versions first built (1.1.1w, 3.0.15 and 3.5.8) are chosen for architecture rather than recency: 1.1.1 has no provider layer at all and is still by far the most encountered OpenSSL, 3.0 introduced the provider architecture, and 3.5 is the current LTS.  
 OpenSSL in the wild is overwhelmingly MSVC-built, so a MinGW reference matches those only weakly; its strength here is matching MinGW/GCC-built Windows binaries, and by proxy ELF builds.  
 The 1.0.x branch (1.0.1u, 1.0.2u) and the 0.9.x branch (0.9.6, 0.9.7e, 0.9.8zh) are added as Linux ELF builds, 1.0.2u also for MinGW and MSVC, and the 3.x releases for MSVC; the 0.9.x ELF files are x86 `libcrypto.a`/`libssl.a` archives linked whole into a shared object (see `scripts/corpus/recipes/openssl_linux.py` for what was measured and what was left out).  
 
@@ -774,7 +780,7 @@ Generated with `scripts/build_corpus.py`; see `data/OpenSSL/provenance.json` for
 ### boringssl<a id='boringssl'></a>
 
 Google's OpenSSL fork, `0.20260903.0` (commit `0ce57bbf`, the newest dated release tag), built standalone as four shared libraries per architecture: `libcrypto`, `libssl`, `libdecrepit` and `libpki`. One version only - boringssl has no release series to sample, and what it does have is a moving `main` that Chrome and Android pin by commit.  
-**The assembly is in these images.** `OPENSSL_NO_ASM` is off and boringssl's NASM output is assembled: 113 hand-written functions in the x64 `libcrypto` and 43 in x86 - `aes_hw_*`, `aesni_gcm_*`, `gcm_ghash_vpclmulqdq_*`, `sha256_block_data_order_hw`, `ecp_nistz256_*_adx`, `chacha20_poly1305_*_avx2`. Built with `OPENSSL_NO_ASM=ON` instead, the x64 `libcrypto` loses 219 symbols and 170560 bytes of `.text` and gains 28 C bodies in their place. That matters because the C fallbacks are not what any real boringssl carries, which is why the copy inside [gRPC](#grpc) is not recorded as this family: it needs `OPENSSL_NO_ASM` to link under mingw. The `fiat_p256_adx_*` routines that stops it are ELF/Apple-only in this tree, so a Windows boringssl does not contain them at all.  
+**The assembly is in these images.** `OPENSSL_NO_ASM` is off and boringssl's NASM output is assembled: 113 hand-written functions in the x64 `libcrypto` and 43 in x86 - `aes_hw_*`, `aesni_gcm_*`, `gcm_ghash_vpclmulqdq_*`, `sha256_block_data_order_hw`, `ecp_nistz256_*_adx`, `chacha20_poly1305_*_avx2`. Built with `OPENSSL_NO_ASM=ON` instead, the x64 `libcrypto` loses 219 symbols and 170560 bytes of `.text` and gains 28 C bodies in their place. That matters because the C fallbacks are not what any real boringssl carries, which is why the copy inside gRPC (not built; see [Targets investigated but not built](scripts/corpus/README.md#targets-investigated-but-not-built)) is not recorded as this family: it needs `OPENSSL_NO_ASM` to link under mingw. The `fiat_p256_adx_*` routines that stops it are ELF/Apple-only in this tree, so a Windows boringssl does not contain them at all.  
 Function counts, x64 (x86): `libcrypto` 4635 (4465), of which 130 (138) are MinGW runtime removed by the glue filter, 52 (16) import thunks, 13 (13) libstdc++ instantiations, 8 (9) vendored fiat-crypto, 88 (45) unnamed - mostly local labels in the assembly - and 4344 (4244) boringssl's own. `libssl` 1778 (2314) has 407 (396) one-instruction thunks into `libcrypto.dll`; `libpki` 740 (1019) has 138 (127) and 116 (121) libstdc++ instantiations; `libdecrepit` is 207 (208).  
 Three of `libcrypto`'s runtime bodies are there because of this family: `gai_strerrorA`, `gai_strerrorW` and `wcstombs` reach it through boringssl's socket code, the glue baseline did not know them, and they had been sitting under [OpenSSL](#openssl)'s and [libevent](#libevent)'s names too since those families landed. The deep check only reports a PicHash shared by three or more families, so boringssl arriving is what made a long-standing leak visible rather than what caused it. mingw-w64 ships the first two as compiled objects in `libws2_32.a` rather than as header inlines, so anything linking `-lws2_32` and formatting a `getaddrinfo` error absorbs a body for them.  
 **52 (x64) and 70 (x86) of `libcrypto`'s PicHashes are shared with [OpenSSL](#openssl)**, nearly all under the same symbol name - `ASN1_TYPE_cmp`, `bn_mul_comba4`, `DES_encrypt3`. That is fork ancestry rather than misattribution, and a match that could be either is the truth about a fork. `validate --deep` does not report it, since it counts hashes shared by three or more families.  
@@ -1130,6 +1136,8 @@ Generated with `scripts/build_corpus.py`; see `data/EquiX/provenance.json` for s
 | EquiX | tor-0.4.8.25 | MinGW-w64 GCC 13 | [x86 PE](data/EquiX/x86/mcrit/EquiX_tor-0.4.8.25_mingw13_x86_equix-hashx.dll.mcrit) / [x64 PE](data/EquiX/x64/mcrit/EquiX_tor-0.4.8.25_mingw13_x64_equix-hashx.dll.mcrit) | [x86 PE](data/EquiX/x86/smda/EquiX_tor-0.4.8.25_mingw13_x86_equix-hashx.dll.7z) / [x64 PE](data/EquiX/x64/smda/EquiX_tor-0.4.8.25_mingw13_x64_equix-hashx.dll.7z) |
 | EquiX | tor-0.4.8.25 | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/EquiX/x86/mcrit/EquiX_tor-0.4.8.25_msvc143_x86_equix-hashx.dll.mcrit) / [x64 PE](data/EquiX/x64/mcrit/EquiX_tor-0.4.8.25_msvc143_x64_equix-hashx.dll.mcrit) | [x86 PE](data/EquiX/x86/smda/EquiX_tor-0.4.8.25_msvc143_x86_equix-hashx.dll.7z) / [x64 PE](data/EquiX/x64/smda/EquiX_tor-0.4.8.25_msvc143_x64_equix-hashx.dll.7z) |
 | EquiX | tevador-fb00f15 | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/EquiX/x86/mcrit/EquiX_tevador-fb00f15_msvc143_x86_equix-hashx.dll.mcrit) / [x64 PE](data/EquiX/x64/mcrit/EquiX_tevador-fb00f15_msvc143_x64_equix-hashx.dll.mcrit) | [x86 PE](data/EquiX/x86/smda/EquiX_tevador-fb00f15_msvc143_x86_equix-hashx.dll.7z) / [x64 PE](data/EquiX/x64/smda/EquiX_tevador-fb00f15_msvc143_x64_equix-hashx.dll.7z) |
+<!-- /generated -->
+
 ### BLAKE2<a id='blake2'></a>
 
 The standalone BLAKE2 family covers the reference and SSE2 implementations from the pinned upstream snapshot. BLAKE2b is also vendored inside libsodium; that copy is recorded on the libsodium provenance entries, while these images include the wider BLAKE2 implementation set.
@@ -1144,6 +1152,8 @@ Generated with `scripts/build_corpus.py`; see `data/BLAKE2/provenance.json` for 
 | BLAKE2 | 2023-02-12-sse | MinGW-w64 GCC 13 | [x86 PE](data/BLAKE2/x86/mcrit/BLAKE2_2023-02-12-sse_mingw13_x86_blake2-sse.dll.mcrit) / [x64 PE](data/BLAKE2/x64/mcrit/BLAKE2_2023-02-12-sse_mingw13_x64_blake2-sse.dll.mcrit) | [x86 PE](data/BLAKE2/x86/smda/BLAKE2_2023-02-12-sse_mingw13_x86_blake2-sse.dll.7z) / [x64 PE](data/BLAKE2/x64/smda/BLAKE2_2023-02-12-sse_mingw13_x64_blake2-sse.dll.7z) |
 | BLAKE2 | 2023-02-12-ref | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/BLAKE2/x86/mcrit/BLAKE2_2023-02-12-ref_msvc143_x86_blake2-ref.dll.mcrit) / [x64 PE](data/BLAKE2/x64/mcrit/BLAKE2_2023-02-12-ref_msvc143_x64_blake2-ref.dll.mcrit) | [x86 PE](data/BLAKE2/x86/smda/BLAKE2_2023-02-12-ref_msvc143_x86_blake2-ref.dll.7z) / [x64 PE](data/BLAKE2/x64/smda/BLAKE2_2023-02-12-ref_msvc143_x64_blake2-ref.dll.7z) |
 | BLAKE2 | 2023-02-12-sse | MSVC 19.44 (Visual Studio 2022, v143) | [x86 PE](data/BLAKE2/x86/mcrit/BLAKE2_2023-02-12-sse_msvc143_x86_blake2-sse.dll.mcrit) / [x64 PE](data/BLAKE2/x64/mcrit/BLAKE2_2023-02-12-sse_msvc143_x64_blake2-sse.dll.mcrit) | [x86 PE](data/BLAKE2/x86/smda/BLAKE2_2023-02-12-sse_msvc143_x86_blake2-sse.dll.7z) / [x64 PE](data/BLAKE2/x64/smda/BLAKE2_2023-02-12-sse_msvc143_x64_blake2-sse.dll.7z) |
+<!-- /generated -->
+
 ### TinyXML<a id='tinyxml'></a>
 
 TinyXML is the original small C++ XML parser (SourceForge, final release 2.6.2). It is a different code base from TinyXML2: the two share one function of about 130 (`ConvertUTF32ToUTF8`), so they are separate families. Built as a shared library in two settings, the default non-STL build and a `-DTIXML_USE_STL` build (std::string), for MinGW and MSVC; they share only 13 to 26 of about 115 to 148 functions. Every other release on SourceForge, 1.2.4 to 2.6.1 (betas included), is also built with MinGW and MSVC, default and `TIXML_USE_STL` where the release has it; 2.5.2 is PicHash-identical to 2.5.1 on both and is not repeated. There is no TinyXML 2.0.2.  

@@ -101,6 +101,7 @@ reference.
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
+from ._vendored import argon2_blake2b
 
 
 # The six translation units of upstream's own Argon2OptDll project
@@ -136,6 +137,7 @@ RECIPES = {
         artifacts=[Artifact(path="libargon2.dll", component="libargon2.dll",
                             pdb="libargon2.pdb")],
         toolchains=["msvc_x86", "msvc_x64"],
+        vendored_components=argon2_blake2b("msvc"),
         build_flags="/O2 /Oi /Gy /sdl /MD /Zi (the vs2015 Release project's "
                     "settings), src/opt.c; /DEBUG /Brepro /OPT:NOREF "
                     "/OPT:NOICF at link",
@@ -164,6 +166,7 @@ RECIPES["argon2_20190702-ref_msvc"] = Recipe(
     artifacts=[Artifact(path="libargon2.dll", component="libargon2.dll",
                         pdb="libargon2.pdb")],
     toolchains=["msvc_x86", "msvc_x64"],
+    vendored_components=argon2_blake2b("msvc"),
     build_flags="/O2 /Oi /Gy /sdl /MD /Zi (the vs2015 Argon2RefDll Release "
                 "settings), src/ref.c; /DEBUG /Brepro /OPT:NOREF /OPT:NOICF "
                 "at link",
@@ -213,6 +216,7 @@ RECIPES["argon2_randomx-6fe0e39_msvc"] = Recipe(
                         component="randomx-argon2.dll",
                         pdb="randomx-argon2.pdb")],
     toolchains=["msvc_x86", "msvc_x64"],
+    vendored_components=argon2_blake2b("msvc", randomx=True),
     build_flags="/O2 /Oi /MD /Zi, /arch:AVX2 on argon2_avx2.c; /DEBUG "
                 "/Brepro /INCREMENTAL:NO /OPT:NOREF /OPT:NOICF at link, "
                 "exports from a .def generated from the objects",

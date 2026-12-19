@@ -2085,5 +2085,162 @@ class ExcludeFunctionsTest(unittest.TestCase):
         recompute.assert_not_called()
 
 
+class VendoredComponentsTest(TempCase):
+    """vendored_components come from the recipe, so a rebuild keeps them.
+
+    They were hand-added to provenance.json once, and write_provenance
+    replaces whole entries, so the first rebuild would have dropped them
+    without a word (familiary/mcrit-data#122).
+    """
+
+    def _recipe(self, **extra):
+        from corpus.recipe import (Artifact, Recipe, Source,
+                                   VendoredComponent)
+        components = [
+            VendoredComponent(name="BLAKE2b", source_path="b2/blake2b.c",
+                              source_sha256=_sha256(b"b"),
+                              upstream="https://github.com/BLAKE2/BLAKE2",
+                              notes="shared",
+                              notes_by_arch={"x86": "measured on x86"},
+                              components=["libcrypto"]),
+            VendoredComponent(name="Other", source_path="other.c",
+                              source_sha256=_sha256(b"o"),
+                              upstream="https://example.org/other"),
+        ]
+        return Recipe(family="Fam", version="1.0", source=Source(url="u"),
+                      build=[], toolchains=["mingw_x64"],
+                      artifacts=[Artifact(path="a.dll", component="libcrypto"),
+                                 Artifact(path="b.dll", component="libssl")],
+                      vendored_components=components, **extra)
+
+    def test_records_per_artefact_and_architecture(self):
+        recipe = self._recipe()
+        crypto, ssl = recipe.artifacts
+        self.assertEqual(
+            [c.get("notes") for c in recipe.vendored_provenance(crypto, "x86")],
+            ["measured on x86", None])
+        x64 = recipe.vendored_provenance(crypto, "x64")
+        self.assertEqual(x64[0], {
+            "name": "BLAKE2b", "source_path": "b2/blake2b.c",
+            "source_sha256": _sha256(b"b"),
+            "upstream": "https://github.com/BLAKE2/BLAKE2", "notes": "shared"})
+        # No "notes" key when there are none, and the first declaration is
+        # limited to libcrypto.
+        self.assertEqual(len(x64), 2)
+        self.assertNotIn("notes", x64[1])
+        self.assertEqual([c["name"] for c in
+                          recipe.vendored_provenance(ssl, "x64")], ["Other"])
+
+    def test_a_recipe_without_declarations_records_none(self):
+        from corpus.recipe import Artifact, Recipe, Source
+        recipe = Recipe(family="Fam", version="1.0", source=Source(url="u"),
+                        build=[], toolchains=["mingw_x64"],
+                        artifacts=[Artifact(path="a.dll")])
+        self.assertIsNone(recipe.vendored_provenance(recipe.artifacts[0], "x64"))
+
+    def test_source_digest_is_checked(self):
+        from corpus.build import BuildError, check_vendored_sources
+        recipe = self._recipe()
+        root = os.path.join(self.tmp, "src")
+        self.write(os.path.join(root, "b2", "blake2b.c"), "b")
+        self.write(os.path.join(root, "other.c"), "o")
+        check_vendored_sources(recipe, root)
+        self.write(os.path.join(root, "other.c"), "changed")
+        with self.assertRaisesRegex(BuildError, "other.c has sha256"):
+            check_vendored_sources(recipe, root)
+        os.remove(os.path.join(root, "other.c"))
+        with self.assertRaisesRegex(BuildError, "not in the source tree"):
+            check_vendored_sources(recipe, root)
+
+    def test_source_digest_ignores_a_crlf_checkout(self):
+        # git on the Windows runners checks out with core.autocrlf=true.
+        from corpus.build import BuildError, check_vendored_sources
+        recipe = self._recipe()
+        recipe.vendored_components[0].source_sha256 = _sha256(b"x\ny\n")
+        recipe.vendored_components[1].source_sha256 = _sha256(b"o")
+        root = os.path.join(self.tmp, "src")
+        os.makedirs(os.path.join(root, "b2"))
+        with open(os.path.join(root, "b2", "blake2b.c"), "wb") as handle:
+            handle.write(b"x\r\ny\r\n")
+        self.write(os.path.join(root, "other.c"), "o")
+        check_vendored_sources(recipe, root)
+        with open(os.path.join(root, "b2", "blake2b.c"), "wb") as handle:
+            handle.write(b"x\r\nz\r\n")
+        with self.assertRaisesRegex(BuildError, "blake2b.c has sha256"):
+            check_vendored_sources(recipe, root)
+
+    def test_source_digest_of_an_upstream_crlf_file(self):
+        # 7-Zip publishes C/Blake2s.c with CRLF; its digest is of those bytes.
+        from corpus.build import BuildError, check_vendored_sources
+        recipe = self._recipe()
+        recipe.vendored_components[0].source_sha256 = _sha256(b"x\r\ny\r\n")
+        recipe.vendored_components[1].source_sha256 = _sha256(b"o")
+        root = os.path.join(self.tmp, "src")
+        os.makedirs(os.path.join(root, "b2"))
+        with open(os.path.join(root, "b2", "blake2b.c"), "wb") as handle:
+            handle.write(b"x\r\ny\r\n")
+        self.write(os.path.join(root, "other.c"), "o")
+        check_vendored_sources(recipe, root)
+        with open(os.path.join(root, "b2", "blake2b.c"), "wb") as handle:
+            handle.write(b"x\ny\n")
+        with self.assertRaisesRegex(BuildError, "blake2b.c has sha256"):
+            check_vendored_sources(recipe, root)
+
+    def test_refresh_restores_and_drops_them(self):
+        sys.path.insert(0, os.path.dirname(os.path.dirname(
+            os.path.dirname(os.path.abspath(__file__)))))
+        import refresh_provenance
+
+        recipe = self._recipe()
+        crypto = recipe.artifacts[0]
+        desired = refresh_provenance._desired(recipe, crypto,
+                                              {"architecture": "x86"})
+        self.assertEqual(desired["vendored_components"],
+                         recipe.vendored_provenance(crypto, "x86"))
+        recipe.vendored_components = []
+        desired = refresh_provenance._desired(recipe, crypto,
+                                              {"architecture": "x86"})
+        self.assertIsNone(desired["vendored_components"])
+
+
+class HostToolsTest(unittest.TestCase):
+    """A host tool the recipe declares has its version recorded, or fails."""
+
+    def _recipe(self, tools):
+        from corpus.recipe import Recipe, Source
+        return Recipe(family="Fam", version="1.0", source=Source(url="u"),
+                      build=[], artifacts=[], toolchains=[], host_tools=tools)
+
+    def test_first_line_is_recorded(self):
+        from corpus.build import host_tool_versions
+        tools = {"py": [sys.executable, "-c",
+                        "print(); print('Tool version 1.2'); print('more')"]}
+        self.assertEqual(host_tool_versions(self._recipe(tools)),
+                         {"py": "Tool version 1.2"})
+
+    def test_stderr_counts_too(self):
+        from corpus.build import host_tool_versions
+        tools = {"py": [sys.executable, "-c",
+                        "import sys; sys.stderr.write('v9\\n')"]}
+        self.assertEqual(host_tool_versions(self._recipe(tools)), {"py": "v9"})
+
+    def test_missing_failing_or_silent_tool_is_an_error(self):
+        from corpus.build import BuildError, host_tool_versions
+        for argv in (["/nonexistent/tool", "-v"],
+                     [sys.executable, "-c", "raise SystemExit(3)"],
+                     [sys.executable, "-c", "pass"]):
+            with self.assertRaises(BuildError):
+                host_tool_versions(self._recipe({"t": argv}))
+
+    def test_no_tools_records_nothing(self):
+        from corpus.build import host_tool_versions
+        self.assertEqual(host_tool_versions(self._recipe({})), {})
+
+
+def _sha256(data):
+    import hashlib
+    return hashlib.sha256(data).hexdigest()
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

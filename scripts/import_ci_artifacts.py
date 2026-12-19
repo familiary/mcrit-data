@@ -82,7 +82,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from corpus import config, package
 
 
-DEFAULT_REPO = "r0ny123/mcrit-data"
+DEFAULT_REPO = "familiary/mcrit-data"
 WORKFLOW = "windows-reference-data.yml"
 API = "https://api.github.com"
 
