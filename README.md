@@ -19,6 +19,7 @@ This repository is intended to grow over time, as we find time to process more o
 If you feel that something especially relevant is missing, please open an issue and/or provide input data and we will see what we can do.
 
 Compilers
+* [FreePascal](#freepascal)
 * [Golang](#golang)
 * [Microsoft Visual Studio](#msvc)
 * [MinGW](#mingw)
@@ -267,6 +268,17 @@ Built with no Microsoft-licensed material (rust-lld, mingw-w64 import libraries,
 | Rust crates | 2026-04-16 | rustc 1.95.0 | x86_64-pc-windows-msvc, optz-ltooff | [95 MB](data/Rust/x64/mcrit/rust-crates_1.95.0_x86_64-pc-windows-msvc_optz-ltooff.mcrit) | [35 MB](data/Rust/x64/smda/rust-crates_1.95.0_x86_64-pc-windows-msvc_optz-ltooff.7z) |
 
 
+### FreePascal<a id='freepascal'></a>
+
+Free Pascal programs statically link a large chunk of the FPC runtime (SysUtils, Classes, StrUtils, Math, DateUtils and friends), so even a small program carries a recognisable slice of the RTL.
+We compile a short exerciser that touches those units with the stock `fpc` of the pinned release.
+Note the fingerprint covers the FPC RTL, not Delphi's VCL/RTL, though the two share a lineage.
+
+<!-- generated: FreePascal -->
+| Name       | Date       | Version | MCRIT | SMDA |
+|------------|------------|---------|-------|------|
+| FreePascal RTL | 3.2.2 | fpc 3.2.2 | [x64 ELF](data/FreePascal/x64/mcrit/FreePascal_3.2.2_fpc_x64_rtl.mcrit) | [x64 ELF](data/FreePascal/x64/smda/FreePascal_3.2.2_fpc_x64_rtl.7z) |
+<!-- /generated: FreePascal -->
 
 
 ## Libraries

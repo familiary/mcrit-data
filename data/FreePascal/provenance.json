@@ -1,0 +1,27 @@
+{
+  "FreePascal_3.2.2_fpc_x64_rtl": {
+    "architecture": "x64",
+    "build_flags": "fpc 3.2.2 -gl -O2, compiling scripts/corpus/exercisers/freepascal_rtl.pas, which statically links the Free Pascal RTL (SysUtils, Classes, StrUtils, Math, DateUtils); source pinned at release_3_2_2, compiled with the distribution's fpc of the same release",
+    "built_artifact": "freepascal_rtl",
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "component": "rtl",
+    "family": "FreePascal",
+    "generated": "2026-12-19",
+    "is_blob": false,
+    "license": "LGPL-2.1-or-later with the FPC static-linking exception (the RTL/packages licence; the compiler itself is GPL)",
+    "mcrit": "data/FreePascal/x64/mcrit/FreePascal_3.2.2_fpc_x64_rtl.mcrit",
+    "notes": "The Free Pascal run-time library, as the open-source fallback for Delphi's RTL (issue #206): Embarcadero's RTL ships in the commercial Delphi install with no dcc available here, so it cannot be built, and FPC's RTL is the Object-Pascal stand-in the issue asks to investigate. It is a different implementation from Embarcadero's, so a match is evidence of Free Pascal/Lazarus, not of Delphi. A compiler-runtime family like Golang, Nim and Rust, but taken through the source-build route rather than IDA: the RTL is statically linked into an exerciser that uses the common units, and fpc's ELF symbol table lets SMDA name the functions (no lib2smda or .dcu map). ~5080 functions on x64, ~99.6% named; the count is the RTL's, not the exerciser's. Nothing is run. x64 only here - a 32-bit leg needs the i386 fpc (ppcross386), which this host does not carry. The provenance compiler field records the gcc of the linux_x64 toolchain that owns the ELF container and glue baseline, which is how the pipeline records it; the compiler that produced the bytes is fpc 3.2.2, as the slug's fpc producer and build_flags say.",
+    "num_functions": 5081,
+    "sha256": "60872716bb49c50a357a8efa7257f47f45f6f7653ad7c2fc4a45bd9044f7dc4a",
+    "smda": "data/FreePascal/x64/smda/FreePascal_3.2.2_fpc_x64_rtl.7z",
+    "smda_version": "4.8.0",
+    "source": {
+      "commit": "0d122c49534b480be9284c21bd60b53d99904346",
+      "git_ref": "release_3_2_2",
+      "git_url": "https://gitlab.com/freepascal.org/fpc/source.git"
+    },
+    "toolchain": "gcc13_x64",
+    "upstream": "https://gitlab.com/freepascal.org/fpc",
+    "version": "3.2.2"
+  }
+}
