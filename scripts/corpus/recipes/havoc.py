@@ -1,85 +1,72 @@
-"""Havoc Demon agent (mcrit-data issue #138's neighbour) - MinGW x64.
+"""Havoc Demon agent (mcrit-data issue #138's neighbour) - MinGW x86 and x64.
 
 Reference data for the Demon, the implant of the Havoc C2 framework
 (HavocFramework/Havoc). Havoc's teamserver compiles the Demon from this C and
-assembly source with mingw-w64 at payload-generation time, so a GCC/mingw
-build is the faithful fingerprint, not an approximation - the same compiler
-that produces every Demon seen in the wild. (This is why it is a mingw family
-and not an MSVC one: the source is written for GCC - a PIC executable entered
-at `main`, GAS/NASM stubs, -nostdlib-style freestanding C - and MSVC cannot
-build it without a port.)
+assembly with mingw-w64 at payload-generation time, so a GCC/mingw build is
+the faithful fingerprint, not an approximation - the same compiler that
+produces every Demon seen in the wild. (This is a mingw family, not MSVC,
+because the source is written for GCC: a freestanding -nostdlib build, Intel-
+syntax inline/NASM assembly, GNU linker options. MSVC cannot build it without
+a port.)
 
-Build model. The repo's CMakeLists.txt is the author's Clion-only helper and
-says so, but it is an accurate statement of the real build: compiler
-x86_64-w64-mingw32-gcc, a PIC executable entered at `main`, and the exact
-source list used here. The two NASM stubs under src/asm (the return-address
-spoofer and the syscall invoker) are assembled separately - the teamserver
-does this, the dev CMakeLists leaves them out - and linked in. The config is
-compiled empty (CONFIG_BYTES={}, CONFIG_SIZE 1024): it is runtime data the
-teamserver fills per build, it is not code, and it does not change any
-function body. mscoree/mscorlib, which the CMakeLists lists, are dropped: the
-.NET host functions are resolved dynamically through the Demon's own Win32
-table (Dotnet.c LoadLibrary's mscoree), not linked, so they were never needed.
+The build here is the teamserver's own, read out of its builder
+(teamserver/pkg/common/builder/builder.go) rather than guessed from the repo's
+CMakeLists (which is a Clion-only dev helper and says so, and whose flags are
+not the ones the teamserver uses). For a release EXE Demon the teamserver:
+  - compiles every .c under src/{core,crypt,inject} plus src/Demon.c, and the
+    one arch-matching pair of NASM stubs under src/asm (return-address spoofer
+    and syscall invoker), assembled -f win64 or -f win32;
+  - links the exe entry wrapper src/main/MainExe.c with -D MAIN_THREADED and
+    -e WinMain (x64) or -e _WinMain (x86, cdecl underscore);
+  - builds freestanding: -nostdlib -mwindows -Os -masm=intel -fpack-struct=8
+    -falign-{functions,jumps,labels}=1 -fPIC, and links
+    -Wl,--no-seh,--enable-stdcall-fixup,--gc-sections.
+Because it is -nostdlib there is no C runtime in the image at all - the Demon
+carries its own MiniStd - so the fingerprint is the Demon's own code with
+nothing from the compiler runtime to subtract.
 
-Two honest departures, both fingerprint-neutral and noted so they are not
-mistaken for the family drifting:
-  - -s is dropped. Real Demons ship stripped, but stripping removes only the
-    symbol table, not a byte of .text, so the PicHashes are identical to a
-    stripped sample's - and keeping symbols lets SMDA name the functions
-    (503 of 522, 96%). A stripped build would fingerprint the same code
-    nameless.
-  - Only src/main/MainExe.c is linked. The Demon has three entry wrappers -
-    exe, dll, service - each defining WinMain, and the teamserver links one at
-    a time for the chosen output format; linking all three is a WinMain
-    collision. The exe form is the common one and carries the whole core
-    (the dll/service wrappers differ only in the handful of functions around
-    the entry, not in the core/inject/crypt code that is the point here).
-
-x64 only here. The x86 Demon builds too but wants -e,_main for the 32-bit
-cdecl name decoration, and rather than guess the teamserver's exact 32-bit
-entry handling this leg is left to a build that can be checked against it.
+Three honest, fingerprint-neutral departures, noted so they are not mistaken
+for the family drifting:
+  - -s is dropped (both the compiler -s and the linker -Wl,-s the teamserver
+    sets). Real Demons ship stripped, but stripping removes only the symbol
+    table, not a byte of .text, so the PicHashes are identical to a stripped
+    sample's while SMDA can name the functions (~98%).
+  - One listener define, TRANSPORT_HTTP. A Demon is built for a single
+    listener; the teamserver emits TRANSPORT_HTTP or TRANSPORT_SMB, never
+    both. HTTP is the common case; an SMB Demon differs only in TransportSmb
+    vs TransportHttp.
+  - The config is compiled empty (CONFIG_BYTES={}). It is the one thing the
+    teamserver fills per build, and it is data - the AgentConfig[] byte array -
+    not code, so no function body depends on it.
 Compiled, never run.
 """
 
 from ..recipe import Artifact, BuildStep, Recipe, Source
 
 
-# The source set the CMakeLists lists (Command.c appears once; one Main).
-_SOURCES = " ".join([
-    "src/core/Command.c", "src/core/Win32.c", "src/core/MiniStd.c",
-    "src/core/Token.c", "src/core/Package.c", "src/core/Obf.c",
-    "src/core/Spoof.c", "src/core/Syscalls.c", "src/core/SysNative.c",
-    "src/core/Transport.c", "src/core/TransportHttp.c", "src/core/TransportSmb.c",
-    "src/core/Parser.c", "src/core/Pivot.c", "src/core/Jobs.c",
-    "src/core/Download.c", "src/core/Dotnet.c", "src/core/Socket.c",
-    "src/core/Kerberos.c", "src/core/Thread.c", "src/core/Memory.c",
-    "src/core/Runtime.c", "src/core/HwBpEngine.c", "src/core/HwBpExceptions.c",
-    "src/core/CoffeeLdr.c", "src/core/ObjectApi.c",
-    "src/inject/Inject.c", "src/inject/InjectUtil.c",
-    "src/crypt/AesCrypt.c",
-    "src/Demon.c", "src/main/MainExe.c",
-])
-
-# The teamserver assembles these two NASM stubs and links them; the dev
-# CMakeLists omits them.
+# Assemble the arch-matching NASM stubs (win64 for x64, win32 for x86); the
+# {asm_arch} placeholder is x64/x86, matching the Spoof.<arch>.asm names.
 _ASM = (
-    "nasm -f win64 src/asm/Spoof.x64.asm -o out/Spoof.o && "
-    "nasm -f win64 src/asm/Syscall.x64.asm -o out/Syscall.o"
+    "nasm -f win{bitness} src/asm/Spoof.{asm_arch}.asm -o outf/Spoof.o && "
+    "nasm -f win{bitness} src/asm/Syscall.{asm_arch}.asm -o outf/Syscall.o"
 )
 
-# The CMakeLists compile line, minus -s (kept symbols, see the module notes)
-# and minus mscoree/mscorlib (resolved dynamically, never linked).
+# The teamserver's release EXE compile line, minus -s (kept symbols). The
+# entry symbol is WinMain on x64 and _WinMain on x86 (32-bit cdecl decoration),
+# chosen by bitness at build time.
 _BUILD = (
-    "{cc} -Wl,--pic-executable,-e,main -Wl,-Bstatic -w "
-    "-ffunction-sections -fdata-sections -Wno-write-strings -fno-exceptions "
-    "-fmerge-all-constants -static-libgcc -Iinclude "
-    "-DDEBUG -DCONFIG_BYTES={} -DCONFIG_SIZE=1024 -DCONFIG_KEY_BYTES={} "
-    "-DCONFIG_KEY_SIZE=16 '-DSERVICE_NAME=\"DemonService\"' "
-    "-DTRANSPORT_HTTP -DTRANSPORT_SMB -DAES256 "
-    + _SOURCES +
-    " out/Spoof.o out/Syscall.o "
-    "-lnetapi32 -lws2_32 -lwsock32 -lwtsapi32 -liphlpapi "
-    "-o out/Demon.x64.exe"
+    "{cc} outf/Spoof.o outf/Syscall.o "
+    "src/core/*.c src/crypt/*.c src/inject/*.c src/Demon.c "
+    "-Iinclude -nostdlib -mwindows "
+    "-Os -fno-asynchronous-unwind-tables -masm=intel "
+    "-fno-ident -fpack-struct=8 -falign-functions=1 "
+    "-ffunction-sections -fdata-sections -falign-jumps=1 -w "
+    "-falign-labels=1 -fPIC "
+    "-Wl,--no-seh,--enable-stdcall-fixup,--gc-sections "
+    "-DCONFIG_BYTES={} -DTRANSPORT_HTTP -D MAIN_THREADED "
+    "-e $([ {bitness} = 64 ] && echo WinMain || echo _WinMain) "
+    "src/main/MainExe.c "
+    "-o outf/Demon.{asm_arch}.exe"
 )
 
 
@@ -94,39 +81,43 @@ RECIPES = {
             git_ref="c84f7755a8b1c0f737576bdd3a0e982a296012f1",
         ),
         build=[
-            BuildStep("mkdir -p out", cwd="payloads/Demon"),
+            BuildStep("mkdir -p outf", cwd="payloads/Demon"),
             BuildStep(_ASM, cwd="payloads/Demon"),
             BuildStep(_BUILD, cwd="payloads/Demon"),
         ],
         artifacts=[
             Artifact(
-                path="payloads/Demon/out/Demon.x64.exe",
+                path="payloads/Demon/outf/Demon.{asm_arch}.exe",
                 component="demon",
-                bitness=64,
             ),
         ],
-        toolchains=["mingw_x64"],
+        toolchains=["mingw_x86", "mingw_x64"],
+        # No C runtime is linked (-nostdlib), so there is no compiler-runtime
+        # baseline to subtract.
+        drop_crt_glue=False,
         build_flags=(
-            "x86_64-w64-mingw32-gcc, PIC executable entered at main, "
-            "-ffunction-sections -fdata-sections -fno-exceptions "
-            "-fmerge-all-constants -static-libgcc; NASM spoof/syscall stubs "
-            "linked in; empty config; symbols kept (no -s)"
+            "mingw-w64 gcc, the teamserver's own release EXE flags: "
+            "-nostdlib -mwindows -Os -masm=intel -fpack-struct=8 "
+            "-falign-{functions,jumps,labels}=1 -fPIC "
+            "-Wl,--no-seh,--enable-stdcall-fixup,--gc-sections, "
+            "-D MAIN_THREADED -e WinMain/_WinMain, MainExe.c, TRANSPORT_HTTP; "
+            "NASM spoof/syscall stubs linked; empty config; symbols kept (-s "
+            "dropped)"
         ),
         notes=(
-            "The Havoc C2 Demon implant, built from source with mingw-w64 x64 "
-            "- the toolchain the teamserver itself uses, so this is the real "
-            "compiler behind in-the-wild Demons. 522 functions, ~96% named. "
-            "The two NASM stubs (return-address spoofing, syscall invoke) are "
-            "assembled and linked in. Config is compiled empty (data, not "
-            "code); mscoree/mscorlib are dropped because Dotnet.c resolves the "
-            "CLR host dynamically, not by import; -s is dropped so SMDA can "
-            "name functions, which leaves .text and therefore the PicHashes "
-            "identical to a stripped real sample. Only the exe entry wrapper "
-            "(MainExe.c) is linked - the dll and service wrappers each define "
-            "WinMain and the teamserver links one per output format - so the "
-            "whole core/inject/crypt code is present and only the entry shell "
-            "is exe-specific. x64 only; the x86 leg needs the teamserver's "
-            "32-bit entry handling confirmed first. Compiled, never run."
+            "The Havoc C2 Demon implant, built x86 and x64 with mingw-w64 "
+            "using the teamserver's own release build (read from "
+            "teamserver/pkg/common/builder/builder.go, not the dev "
+            "CMakeLists): a freestanding -nostdlib exe entered at WinMain "
+            "(x64) or _WinMain (x86), every .c under src/{core,crypt,inject} "
+            "plus Demon.c and the arch-matching NASM spoof/syscall stubs, with "
+            "-fpack-struct=8, intel asm, -fPIC and --gc-sections. ~336 "
+            "functions on x64 and ~323 on x86, ~98% named - all the Demon's "
+            "own code, with no C runtime in the image to subtract. Built for "
+            "the HTTP listener (a Demon carries one transport); config "
+            "compiled empty (it is per-build data, not code); -s dropped so "
+            "SMDA can name functions, which leaves .text and the PicHashes "
+            "identical to a stripped real sample. Compiled, never run."
         ),
     ),
 }

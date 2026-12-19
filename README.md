@@ -1566,14 +1566,14 @@ Generated with `scripts/build_corpus.py`; see `data/Hidden/provenance.json` for 
 
 ### Havoc<a id='havoc'></a>
 
-The Demon, the implant of the Havoc C2 framework. Unlike the rest of this group it isn't code copied into someone else's implant - it is the implant, and Havoc's teamserver builds it from this C and assembly with mingw-w64 at payload-generation time, so a GCC build is the compiler behind every Demon in the wild, not an approximation. Built x64 from the source list the project's CMakeLists names, with the two NASM stubs (return-address spoofing and the syscall invoker) assembled and linked in. The config is compiled empty - it's runtime data the teamserver fills per build, not code - and the symbol table is kept: real Demons ship stripped, but stripping removes no `.text`, so the PicHashes match a stripped sample while SMDA can still name the functions. The 148 mingw runtime and startup functions the link pulls in are removed by the glue baseline, leaving 374 that are the Demon's own code. x64 only for now - the x86 Demon builds but wants its 32-bit entry handling confirmed against the teamserver first.
+The Demon, the implant of the Havoc C2 framework. Unlike the rest of this group it isn't code copied into someone else's implant - it is the implant, and Havoc's teamserver builds it from this C and assembly with mingw-w64 at payload-generation time, so a GCC build is the compiler behind every Demon in the wild, not an approximation. The build here is the teamserver's own, read out of its builder rather than guessed from the repo's Clion-only CMakeLists: a freestanding `-nostdlib` exe entered at `WinMain` (x64) or `_WinMain` (x86), every `.c` under `src/{core,crypt,inject}` plus `Demon.c` and the arch-matching NASM spoof/syscall stubs, with `-fpack-struct=8`, intel asm, `-fPIC` and `--gc-sections`. Because it's `-nostdlib` there's no C runtime in the image at all, so every function is the Demon's own: 336 on x64, 323 on x86, ~98% named. Built for the HTTP listener (a Demon carries one transport); the config is compiled empty (per-build data, not code); and `-s` is dropped so SMDA can name the functions - stripping removes no `.text`, so the PicHashes still match a stripped real sample.
 
 Generated with `scripts/build_corpus.py`; see `data/Havoc/provenance.json` for source digests, compiler and flags.
 
 <!-- generated: Havoc -->
 | Name     | Version | Compiler | MCRIT | SMDA |
 |----------|---------|----------|-------|------|
-| Havoc Demon | 2025-12-18 | mingw-w64 GCC 13 | [x64 PE](data/Havoc/x64/mcrit/Havoc_2025-12-18_mingw13_x64_demon.mcrit) | [x64 PE](data/Havoc/x64/smda/Havoc_2025-12-18_mingw13_x64_demon.7z) |
+| Havoc Demon | 2025-12-18 | mingw-w64 GCC 13 | [x86 PE](data/Havoc/x86/mcrit/Havoc_2025-12-18_mingw13_x86_demon.mcrit) / [x64 PE](data/Havoc/x64/mcrit/Havoc_2025-12-18_mingw13_x64_demon.mcrit) | [x86 PE](data/Havoc/x86/smda/Havoc_2025-12-18_mingw13_x86_demon.7z) / [x64 PE](data/Havoc/x64/smda/Havoc_2025-12-18_mingw13_x64_demon.7z) |
 <!-- /generated -->
 
 ## String obfuscation
