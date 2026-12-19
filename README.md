@@ -87,6 +87,7 @@ Offensive tooling
 * [Hidden](#hidden)
 * [Medusa](#medusa)
 * [Reptile](#reptile)
+* [Diamorphine](#diamorphine)
 
 String obfuscation
 * [Obfuscate](#obfuscate)
@@ -966,6 +967,10 @@ The project carries no licence of any kind - no LICENSE or COPYING file and no c
 Generated with `scripts/build_corpus.py`; see `data/Hidden/provenance.json` for source digests, compiler and flags.
 
 <!-- generated: Hidden -->
+| Name     | Version | Compiler | MCRIT | SMDA |
+|----------|---------|----------|-------|------|
+| Hidden | 2022-07-14 | MSVC 19.44 (Visual Studio 2022, v143) | [x64 PE](data/Hidden/x64/mcrit/Hidden_2022-07-14_msvc143_x64_Hidden.sys.mcrit) | [x64 PE](data/Hidden/x64/smda/Hidden_2022-07-14_msvc143_x64_Hidden.sys.7z) |
+| Hidden | 2022-07-14 | MSVC 19.44 (Visual Studio 2022, v143) | [x64 PE](data/Hidden/x64/mcrit/Hidden_2022-07-14_msvc143_x64_HiddenCLI.exe.mcrit) | [x64 PE](data/Hidden/x64/smda/Hidden_2022-07-14_msvc143_x64_HiddenCLI.exe.7z) |
 <!-- /generated -->
 
 ### Medusa<a id='medusa'></a>
@@ -1003,6 +1008,24 @@ Generated with `scripts/build_corpus.py`; see `data/Reptile/provenance.json` for
 | Reptile | 2026-08-17 | GCC 13 (Linux, glibc) | [x86 ELF](data/Reptile/x86/mcrit/Reptile_2026-08-17_gcc13_x86_listener.mcrit) / [x64 ELF](data/Reptile/x64/mcrit/Reptile_2026-08-17_gcc13_x64_listener.mcrit) | [x86 ELF](data/Reptile/x86/smda/Reptile_2026-08-17_gcc13_x86_listener.7z) / [x64 ELF](data/Reptile/x64/smda/Reptile_2026-08-17_gcc13_x64_listener.7z) |
 | Reptile | 2026-08-17 | GCC 13 (Linux, glibc) | [x86 ELF](data/Reptile/x86/mcrit/Reptile_2026-08-17_gcc13_x86_packet.mcrit) / [x64 ELF](data/Reptile/x64/mcrit/Reptile_2026-08-17_gcc13_x64_packet.mcrit) | [x86 ELF](data/Reptile/x86/smda/Reptile_2026-08-17_gcc13_x86_packet.7z) / [x64 ELF](data/Reptile/x64/smda/Reptile_2026-08-17_gcc13_x64_packet.7z) |
 | Reptile | 2026-08-17 | GCC 13 (Linux, glibc) | [x86 ELF](data/Reptile/x86/mcrit/Reptile_2026-08-17_gcc13_x86_shell.mcrit) / [x64 ELF](data/Reptile/x64/mcrit/Reptile_2026-08-17_gcc13_x64_shell.mcrit) | [x86 ELF](data/Reptile/x86/smda/Reptile_2026-08-17_gcc13_x86_shell.7z) / [x64 ELF](data/Reptile/x64/smda/Reptile_2026-08-17_gcc13_x64_shell.7z) |
+<!-- /generated -->
+
+### Diamorphine<a id='diamorphine'></a>
+
+m0nad/Diamorphine, a loadable-kernel-module rootkit for Linux 2.6-6.x: it hides processes, files and the module itself and grants root through a signal to a magic PID. One translation unit, `diamorphine.c`, with a header and no vendored code. Gen Digital's reporting attaches a 5.19.17 build to a real intrusion, which is the kernel pinned here.
+
+**This is the first `.ko` the corpus has been able to build.** The earlier attempt is recorded in full in `scripts/corpus/README.md`: Diamorphine compiles cleanly, but when it was built against a 6.8 kernel and read with the corpus's pinned SMDA 4.8.0 the report passed every gate while being wrong. Two problems stacked up - a relocatable kernel object (`ET_REL`) has no program headers and every section at address 0, which SMDA 4.8.0 had no layout to resolve against; and a 6.x kernel is built `-fpatchable-function-entry` for kCFI, so each function is preceded by a 16-byte `__pfx_` pad whose symbol SMDA 4.8.0 kept while the real body came back unnamed. Both are gone here, and neither by changing the project. SMDA **7.0.0** relocates each section off address 0, so functions land on their real prologues and the ELF symbol table names them; this family alone is run under a separate `smda==7.0.0` pin, the rest of the corpus stays on `smda==4.8.0`, and the recorded `smda_version` is how a reader tells the two apart. And the **5.19.17** pin predates kCFI call padding (`CONFIG_CALL_PADDING`/`CONFIG_FINEIBT` arrived in 6.1), so there are no `__pfx_` pads at all - the layout fix is the whole of what was needed.
+
+Verified against `readelf -sW`: every function SMDA names is a real `FUNC` symbol at its own distinct offset, with no `__pfx_` name and no two bodies merged. The module's 15 `FUNC` symbols become **13** distinct functions - `init_module`/`cleanup_module` are aliases of `diamorphine_init`/`diamorphine_cleanup` at the same address - and all 13 carry their symbol (100% named), well above the eight-function floor. No compiler-runtime filter is applied: a kernel module links no userland C runtime, so there is nothing to subtract.
+
+The kernel is pinned by sha256 and built from source for both `ARCH=x86_64` (x64) and `ARCH=i386` (x86); Diamorphine's source carries paths for both. Built as a non-operational fingerprint image, like the rest of this corpus's implants: the module is compiled and disassembled for its function hashes, never signed, installed or loaded. Licence: BSD 3-clause (`LICENSE.txt`, Copyright 2014 Victor N. Ramos Mello); the module declares `MODULE_LICENSE("Dual BSD/GPL")`.
+
+Generated with `scripts/build_corpus.py`; see `data/Diamorphine/provenance.json` for source digests, compiler and flags.
+
+<!-- generated: Diamorphine -->
+| Name     | Version | Compiler | MCRIT | SMDA |
+|----------|---------|----------|-------|------|
+| Diamorphine | 2026-11-03 | GCC 13 (Linux, glibc) | [x86 ELF](data/Diamorphine/x86/mcrit/Diamorphine_2026-11-03_gcc13_x86_diamorphine.ko.mcrit) / [x64 ELF](data/Diamorphine/x64/mcrit/Diamorphine_2026-11-03_gcc13_x64_diamorphine.ko.mcrit) | [x86 ELF](data/Diamorphine/x86/smda/Diamorphine_2026-11-03_gcc13_x86_diamorphine.ko.7z) / [x64 ELF](data/Diamorphine/x64/smda/Diamorphine_2026-11-03_gcc13_x64_diamorphine.ko.7z) |
 <!-- /generated -->
 
 ## String obfuscation
