@@ -342,6 +342,23 @@ _GENERATORS = {
 }
 
 
+def _gen_env(pythonpath):
+    # protobuf 4.21.x ships the upb C extension, which pre-registers
+    # descriptor.proto in its process-global descriptor pool. nanopb's
+    # generator then does `import google.protobuf.descriptor_pb2`, whose
+    # module load re-adds descriptor.proto and aborts with
+    # "TypeError: Couldn't build proto file into descriptor pool: duplicate
+    # file name (google/protobuf/descriptor.proto)". Forcing the pure-Python
+    # protobuf implementation, which registers nothing up front, is the
+    # standard fix - and is how this same pinned protobuf already imports on
+    # the Linux build host, where it defaults to pure Python. Harmless for the
+    # newer 0.4.9.2 toolchain, which runs the same step.
+    return {
+        "PYTHONPATH": pythonpath,
+        "PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION": "python",
+    }
+
+
 def _generate_steps(version):
     tools, style = _GENERATORS[version]
     steps = [
@@ -355,7 +372,7 @@ def _generate_steps(version):
             BuildStep(_write("gen/driver.proto", _DRIVER_PROTO)),
             BuildStep(_write("gen/driver.options", _DRIVER_OPTIONS)),
             BuildStep("python ../generator/nanopb_generator.py driver.proto",
-                      cwd="gen", env={"PYTHONPATH": "../gen-deps"}),
+                      cwd="gen", env=_gen_env("../gen-deps")),
         ]
     else:
         # 0.3.9.10: the generator reads a protoc descriptor set (.pb) and
@@ -370,13 +387,13 @@ def _generate_steps(version):
         steps += [
             BuildStep("python -m grpc_tools.protoc -I. --python_out=. "
                       "nanopb.proto plugin.proto", cwd="generator/proto",
-                      env={"PYTHONPATH": "../../gen-deps"}),
+                      env=_gen_env("../../gen-deps")),
             BuildStep(_write("gen/driver.proto", _DRIVER_PROTO_INLINE)),
             BuildStep("python -m grpc_tools.protoc -I. "
                       "-I../generator/proto -o driver.pb driver.proto",
-                      cwd="gen", env={"PYTHONPATH": "../gen-deps"}),
+                      cwd="gen", env=_gen_env("../gen-deps")),
             BuildStep("python ../generator/nanopb_generator.py driver.pb",
-                      cwd="gen", env={"PYTHONPATH": "../gen-deps"}),
+                      cwd="gen", env=_gen_env("../gen-deps")),
         ]
     return steps
 
